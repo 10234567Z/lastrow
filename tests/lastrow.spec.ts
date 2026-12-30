@@ -152,6 +152,31 @@ test('opens the video lesson as a real PDF and lets the presenter change its vie
   await expect(button(page, 'Watch demo')).toBeVisible()
 })
 
+test('the same lesson adapts to three reading sizes on a 16:9 screen', async ({ page }) => {
+  await page.goto('./#lesson')
+  await button(page, /^Line 4\b/).click()
+  const boxes = button(page, /Preview close-up/)
+  await expect(boxes).toHaveCount(1)
+  await button(page, 'Show small text').click()
+  await expect(page.locator('.size-marks i:not(.below)')).toHaveCount(4)
+  await expect(page.locator('.size-marks .below')).toHaveCount(4)
+  await button(page, 'Hide small text').click()
+
+  await button(page, /Reading size/).click()
+  await button(page, /^Line 3\b/).click()
+  await expect(boxes).toHaveCount(2)
+  const graph = (await button(page, 'Preview close-up 1').boundingBox())!
+  const instructions = (await button(page, 'Preview close-up 2').boundingBox())!
+  expect(instructions.x).toBeLessThan(graph.x)
+  await button(page, 'Preview close-up 2').click()
+  await expect(page.getByText(/Close-up 2 of 2/)).toBeVisible()
+
+  await button(page, /Reading size/).click()
+  await button(page, /^Line 5\b/).click()
+  await expect(page.getByText('All detected text meets the chosen size.')).toBeVisible()
+  await expect(boxes).toHaveCount(0)
+})
+
 test('a fresh lesson link loads the exercise once, and Back returns to the file picker', async ({ page, baseURL }) => {
   let downloads = 0
   page.on('request', request => { if (request.url().endsWith('/shortest-paths.pdf')) downloads++ })
