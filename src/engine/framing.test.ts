@@ -134,6 +134,19 @@ describe('automatic framing', () => {
     }
   })
 
+  it('skips a near-duplicate overview and still flags the title below the target', () => {
+    const title = run(42, 70, 44, 'Which route is faster?', 474)
+    const detail = run(200, 300, 16)
+    const p = { ...page(title, detail), width: 960, height: 540 }
+    for (const aspect of [16 / 9, 1366 / 650]) {
+      const plan = planPage(p, { aspect, target: .082 })
+      expect(plan.frames).toHaveLength(1)
+      expect(plan.frames[0].zoom).toBeGreaterThan(2)
+      expect(plan.covered).toEqual([detail])
+      expect(plan.remaining).toEqual([title])
+    }
+  })
+
   it.each([60, 670])('keeps context around graph labels at x = %i', x => {
     const nodes = [run(x, 240, 22), run(x + 212, 240, 22),
       run(x + 106, 175, 22), run(x + 106, 305, 22)]

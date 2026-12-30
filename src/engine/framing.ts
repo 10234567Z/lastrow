@@ -1,6 +1,7 @@
 import type { Frame, PageInfo, PagePlan, PlanOptions, Rect, Size, TextRun } from './types'
 
 const EPS = 1e-8
+const MIN_AUTO_ZOOM = 1.05
 const MAX_ZOOM = 6
 const right = (r: Rect) => r.x + r.width
 const bottom = (r: Rect) => r.y + r.height
@@ -255,6 +256,9 @@ export function planPage(page: PageInfo, options: PlanOptions): PagePlan {
     // Skip a stop if the cost of clipping surrounding text outweighs its gain.
     let bestScore = 0
     for (const frame of candidates(page, options, todo, content)) {
+      // A line just under the target can otherwise add a second view that
+      // looks identical to the overview and rounds to 1.0× in review.
+      if (frame.zoom < MIN_AUTO_ZOOM) continue
       const { rect } = frame
       const threshold = span(rect, aspect) * target
       let gain = 0, cuts = 0, context = 0, tight = 0, labels = 0, neighbors = 0

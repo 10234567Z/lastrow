@@ -1,6 +1,6 @@
 # What the planner found in seven lecture PDFs
 
-We ran the same text extraction and framing code used in the editor on 398 pages. The display was 16:9 and the reading size was line 4 (a nominal font size of 3.5% of the screen height). Each page started with its full-slide view and could have up to three automatic close-ups. No manual edits were made.
+We ran the same text extraction and framing code used in the editor on 398 pages. The display was 16:9 and the reading size was line 4 (a nominal font size of 3.5% of the screen height). Each page started with its full-slide view and could have up to three automatic close-ups. The planner skips views below 1.05× to avoid repeating the overview. No manual edits were made.
 
 | Source | PDF SHA-256 prefix | Pages | Pages with close-ups | Close-ups | Small runs | Reached size |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -19,7 +19,7 @@ A **run** is a piece of positioned PDF text. It can be a number, word, or line. 
 
 All 398 pages contained some positioned text. Pictures, text embedded in images, and details drawn as paths are outside these counts. Running titles and footers can count as small even when the planner deliberately avoids giving them a separate stop. Long lines, extremely small labels, and crowded pages can also remain below the chosen size. The editor’s **Show small text** highlights these areas for review.
 
-With the larger line 3 (4.6%), 314 pages received 624 close-ups. Of 6,694 small runs, 4,974 reached the target. These measurements describe the geometry of this sample. They do not establish how many people could read a particular slide or whether learning improved.
+With the larger line 3 (4.6%), 311 pages received 620 close-ups. Of 6,694 small runs, 4,917 reached the target. These measurements describe the geometry of this sample. They do not establish how many people could read a particular slide or whether learning improved.
 
 ## Reproduce
 
