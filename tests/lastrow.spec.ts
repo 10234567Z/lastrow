@@ -227,6 +227,8 @@ test('keeps the instructions available if the walkthrough cannot load', async ({
   await button(page, 'Watch demo').click()
   await expect(page.getByRole('dialog')).toContainText('The recording couldn’t load')
   await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(4)
+  await expect(page.getByRole('dialog')).toContainText('Pair phone')
+  await expect(page.getByRole('dialog')).toContainText('Save PDF')
   await page.keyboard.press('Escape')
   await expect(button(page, 'Open a PDF')).toBeVisible()
 })
@@ -522,6 +524,25 @@ test('can cancel and retry a protected PDF entirely from the keyboard', async ({
 
 test.describe('narrow phone', () => {
   test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
+
+  test('keeps the video and lesson controls in view when the phone rotates', async ({ page }) => {
+    await page.goto('./#watch')
+    const play = button(page, 'Play · 0:58')
+    const lesson = button(page, 'Try this lesson')
+    await expect(play).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    for (const [width, height] of [[320, 568], [480, 300], [844, 390], [390, 844]]) {
+      await page.setViewportSize({ width, height })
+      await expect(play).toBeInViewport({ ratio: .99 })
+      await expect(lesson).toBeInViewport({ ratio: 1 })
+      await expect(play.getByText('0:58')).toBeVisible()
+    }
+    await play.tap()
+    await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0)
+    await lesson.tap()
+    await expect(page.locator('video')).toHaveCount(0)
+    await expect(button(page, /^Line 4\b/)).toBeVisible()
+  })
 
   test('offers the lesson alongside the file picker without scrolling', async ({ page }) => {
     const picker = button(page, 'Open a PDF')

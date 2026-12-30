@@ -13,9 +13,9 @@ function Guide() {
   return (
     <ol className="guide-steps">
       <li><b>Open a PDF on the screen you’ll use.</b><p>For PowerPoint or Google Slides, save a copy as a PDF first.</p></li>
-      <li><b>Ask someone at the back.</b><p>Choose the smallest line they can read easily. You can also pair a phone and pick from your seat.</p></li>
-      <li><b>Check the close-ups.</b><p>Click a numbered box to preview it. Draw your own for a picture, a scan or a detail you want to explain.</p></li>
-      <li><b>Press Present.</b><p>Use the right arrow for the next view, left to go back and Esc to finish. You can also save the views as a PDF.</p></li>
+      <li><b>Choose a line from the back row.</b><p>Pick the smallest line you can read easily on the big screen. To choose by phone, click Pair phone, scan the QR code and tap the line number.</p></li>
+      <li><b>Check the close-ups.</b><p>Click a numbered box to preview it. Change Reading size to get new views, or draw a box on a scan.</p></li>
+      <li><b>Press Present.</b><p>Tap Next or Back on your phone, or use the arrow keys. Press Esc to return. Choose Save PDF to share the slides and close-ups.</p></li>
     </ol>
   )
 }
@@ -53,12 +53,16 @@ function Walkthrough({ recording, autoPlay }: { recording: Recording; autoPlay: 
       >
         <track kind="captions" src={recordingUrl(`${name}.vtt`)} srcLang="en" label="English" />
       </video>
-      {preview && <button type="button" className="play-cover" ref={dialogFocus} onClick={() => {
+      {preview && <button type="button" className="play-cover" aria-label={`Play · ${duration}`} ref={dialogFocus} onClick={() => {
         setPreview(false)
         const video = player.current!
         void video.play().then(() => video.focus()).catch(() => { /* Native controls remain available. */ })
       }}>
-        <span><Play size={18} fill="currentColor" />Play · {duration}</span>
+        <span>
+          <Play size={18} fill="currentColor" />
+          <span className="play-label">Play ·</span>
+          <span className="play-time">{duration}</span>
+        </span>
       </button>}
     </div>
   )
