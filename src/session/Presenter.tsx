@@ -65,9 +65,9 @@ export function Presenter({ active, size, deck, number, pending, ended, phone, s
   useKeypress((key, event) => {
     if (key === 'Escape') { exit(); return }
     if (key === '?' || key === 'h') { setHelp(true); return }
-    if (key === 'f' || key === 'F') { void toggleFullscreen(); return }
-    if (event.repeat && (key === ' ' || key === 'Enter')) return
+    if (event.repeat && (key === ' ' || key === 'Enter' || key === 'f' || key === 'F')) return
     switch (key) {
+      case 'f': case 'F': void toggleFullscreen(); break
       case 'ArrowRight':
       case ' ':
       case 'PageDown':

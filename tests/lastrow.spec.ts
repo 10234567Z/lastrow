@@ -288,6 +288,34 @@ test('keeps the reviewed sequence through fullscreen changes and replans after e
   await expect(button(page, /Preview close-up/)).toHaveCount(2)
 })
 
+test('a quick fullscreen toggle stays in presentation; a later browser exit returns to review', async ({ page }) => {
+  test.skip(!await page.evaluate(() => document.fullscreenEnabled))
+  await open(page)
+  // Toggle the real control before the app processes the entry event.
+  const windowed = page.evaluate(() => new Promise<void>(resolve => {
+    function change() {
+      if (document.fullscreenElement) {
+        document.querySelector<HTMLButtonElement>('[aria-label="Toggle full screen"]')!.click()
+      } else {
+        document.removeEventListener('fullscreenchange', change, true)
+        resolve()
+      }
+    }
+    document.addEventListener('fullscreenchange', change, true)
+  }))
+  await button(page, 'Present').click()
+  await windowed
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('main', { name: 'Presentation' })).toContainText('close-up 1 of 1')
+  await page.keyboard.down('f')
+  await page.waitForFunction(() => document.fullscreenElement !== null)
+  // A held key should not immediately toggle back to windowed mode.
+  await page.keyboard.down('f')
+  await page.keyboard.up('f')
+  await page.evaluate(() => document.exitFullscreen())
+  await expect(button(page, 'Present')).toBeVisible()
+})
+
 test('a narrower window keeps the editor accessible until the presenter opens the slide list', async ({ page }) => {
   await open(page)
   await expect(button(page, 'Hide slide list')).toBeVisible()

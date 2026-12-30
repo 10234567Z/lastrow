@@ -67,28 +67,27 @@ export function useViewport() {
 
 export function useFullscreen(notify: (message: string) => void, leaveOnEsc?: () => void) {
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement))
-  const stay = useRef(false)
+  const windowedByUser = useRef(false)
   useEffect(() => {
     function changed() {
       const next = Boolean(document.fullscreenElement)
       setFullscreen(next)
       // Some browsers consume Escape themselves when leaving full screen.
-      // Keep the presenter open only when the user explicitly toggled F.
-      if (!next && !stay.current && !document.querySelector('dialog[open]')) leaveOnEsc?.()
-      stay.current = false
+      if (!next && !windowedByUser.current && !document.querySelector('dialog[open]')) leaveOnEsc?.()
     }
     setFullscreen(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange', changed)
     return () => document.removeEventListener('fullscreenchange', changed)
   }, [leaveOnEsc])
   async function toggleFullscreen() {
+    // The browser can queue the entry event until after a fast second
+    // toggle. Only a new user request should change the intended mode.
+    windowedByUser.current = Boolean(document.fullscreenElement)
     try {
-      if (document.fullscreenElement) {
-        stay.current = true
-        await document.exitFullscreen()
-      } else await document.documentElement.requestFullscreen()
+      if (windowedByUser.current) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
     } catch {
-      stay.current = false
+      windowedByUser.current = false
       notify('Full screen is unavailable. You can keep using this tab.')
     }
   }
