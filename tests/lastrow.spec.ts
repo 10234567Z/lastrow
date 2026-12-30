@@ -219,6 +219,28 @@ test('recovers from a corrupt PDF and accepts a dropped file', async ({ page }) 
   await expect(button(page, 'Preview close-up 1')).toBeVisible()
 })
 
+test('can cancel and retry a protected PDF entirely from the keyboard', async ({ page }) => {
+  // A one-page PDF created with PDFKit's userPassword option.
+  const choose = () => page.getByLabel('Choose PDF file').setInputFiles('tests/fixtures/locked.pdf')
+  const field = page.getByLabel('Password', { exact: true })
+  await choose()
+  await expect(field).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await choose()
+  await expect(field).toBeFocused()
+  await page.keyboard.type('wrong')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('Try again')
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue('')
+  await page.keyboard.type('lastrow')
+  await page.keyboard.press('Enter')
+  await expect(button(page, /^Line 4\b/)).toBeVisible()
+  await page.keyboard.press('4')
+  await expect(button(page, 'Preview close-up 1')).toBeVisible()
+})
+
 test.describe('narrow phone', () => {
   test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
 

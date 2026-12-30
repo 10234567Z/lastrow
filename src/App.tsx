@@ -118,7 +118,11 @@ export default function App() {
           void open(opening.file, String(form.get('password')))
         }}>
           <p className="filename">{opening.file.name}</p>
-          <label>Password<input type="password" autoComplete="off" name="password" autoFocus required /></label>
+          <label>Password
+            {/* Set native autofocus before showModal(). React's autoFocus runs while the dialog is hidden. */}
+            <input type="password" autoComplete="off" name="password" required
+              ref={field => { if (field) field.autofocus = true }} />
+          </label>
           {opening.incorrect && <p role="alert" className="form-error">That password didn’t work. Try again.</p>}
           <button type="submit" className="btn primary">Open PDF</button>
         </form>
