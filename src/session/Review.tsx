@@ -115,6 +115,7 @@ export function Review(props: ReviewProps) {
   const [showText, setShowText] = useState(false)
   const [jump, setJump] = useState<string | null>(null)
   const body = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const plan = active?.plan
   const view = active?.view ?? 0
   const current = plan?.frames[view - 1]
@@ -137,6 +138,17 @@ export function Review(props: ReviewProps) {
     setDrawing(false)
     body.current?.scrollTo(0, 0)
     showPage(number, index)
+  }
+  function focusStage() {
+    body.current?.scrollTo(0, 0)
+    stage.current?.focus({ preventScroll: true })
+  }
+  function remove(index: number) {
+    setDrawing(false)
+    edit(rects.filter((_, i) => i !== index))
+    // React can reuse this button for the next view. Move focus before
+    // another Space or Enter can accidentally remove that view as well.
+    focusStage()
   }
   function beginDraw() {
     if (!active) return
@@ -170,12 +182,17 @@ export function Review(props: ReviewProps) {
       case 'ArrowDown': event.preventDefault(); slide(number + 1); break
       case 'Home': event.preventDefault(); slide(1); break
       case 'End': event.preventDefault(); slide(deck.pageCount); break
-      case 'Escape': if (sidebar && innerWidth < 1060) setSidebar(false); else focus(0); break
+      case 'Escape':
+        if (sidebar && innerWidth < 1060) { setSidebar(false); return }
+        focus(0)
+        break
       case 'o': case 'O': focus(0); break
-      case 'd': case 'D': beginDraw(); break
-      case 'p': case 'P': if (!event.repeat) onPresent(); break
-      case '?': setShortcuts(true); break
+      case 'd': case 'D': beginDraw(); return
+      case 'p': case 'P': if (!event.repeat) onPresent(); return
+      case '?': setShortcuts(true); return
+      default: return
     }
+    if (event.target instanceof HTMLButtonElement) focusStage()
   })
 
   return (
@@ -238,7 +255,7 @@ export function Review(props: ReviewProps) {
               <Keyboard size={20} />
             </button>
           </div>
-          <div className="slide-stage">
+          <div className="slide-stage" ref={stage} tabIndex={-1} role="group" aria-label={`Slide ${number} of ${deck.pageCount}`}>
             {active && plan ? (
               <Slide deck={deck} page={active.page} rect={current?.rect}>
                 {drawing ? <Draw page={active.page} aspect={aspect} add={add} cancel={() => setDrawing(false)} /> :
@@ -281,7 +298,7 @@ export function Review(props: ReviewProps) {
                     </span>
                   </button>
                   {frame && <button type="button" className="icon-button remove" title={`Remove close-up ${i}`} aria-label={`Remove close-up ${i}`}
-                    onClick={() => { setDrawing(false); edit(rects.filter((_, index) => index !== i - 1)) }}>
+                    onClick={() => remove(i - 1)}>
                     <Trash2 size={16} />
                   </button>}
                 </div>

@@ -235,6 +235,35 @@ test('a hand-drawn image crop survives recalibration until reset', async ({ page
   await expect(guide).toHaveCount(0)
 })
 
+test('Space after removing a view or navigating away from its button preserves the next close-up', async ({ page }) => {
+  await open(page)
+  await button(page, 'Draw close-up').click()
+  await page.getByRole('group', { name: 'Draw a close-up' }).click()
+  await expect(button(page, /^Close-up 2.*2\.5×/)).toBeVisible()
+  const remove = button(page, 'Remove close-up 1')
+  await remove.click()
+  await expect(page.getByRole('group', { name: 'Slide 1 of 2' })).toBeFocused()
+  await page.keyboard.press('?')
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Space')
+  await expect(page.getByText('Close-up 1 of 1 · 2.5×')).toBeVisible()
+
+  // A keyboard user can also tab to Remove, then decide to navigate instead.
+  await remove.focus()
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('Space')
+  await expect(page.getByText('Close-up 1 of 1 · 2.5×')).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(page.getByLabel('Slide number')).toHaveValue('2')
+  await expect(page.getByText(/No selectable text/)).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByText('Close-up 1 of 1 · 2.5×')).toBeVisible()
+  await remove.focus()
+  await page.keyboard.press('Space')
+  await expect(remove).toHaveCount(0)
+})
+
 test('keeps the reviewed sequence through fullscreen changes and replans after exit', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 650 })
   await page.getByLabel('Choose PDF file').setInputFiles('docs/shortest-paths.pdf')
