@@ -1,6 +1,8 @@
 # Does that say 15 or 1.5?
 
-[Watch the classroom demo (2:24)](https://10234567z.github.io/lastrow/#demo) · [Quick tour (0:52)](https://10234567z.github.io/lastrow/#watch) · [Download the exercise PDF](https://10234567z.github.io/lastrow/shortest-paths.pdf) · [Print the teacher’s guide](classroom-guide.pdf)
+[Watch the classroom demo (2:24)](https://10234567z.github.io/lastrow/#demo) · [Quick tour (0:52)](https://10234567z.github.io/lastrow/#watch)
+
+**For class:** [Original slides](https://10234567z.github.io/lastrow/shortest-paths.pdf) · [Four-page presentation](https://10234567z.github.io/lastrow/shortest-paths-presented.pdf) · [Teacher’s guide](https://10234567z.github.io/lastrow/classroom-guide.pdf)
 
 ## Try it with a room
 
@@ -12,6 +14,8 @@
 4. **Advance to slide two.** The graph is now on the left. “Does B still win?” Advance once more. “This time B takes 5 minutes, and C takes 3.8. C wins.”
 
 The recording uses line 4 on a 16:9 screen. A narrower screen or a larger reading size may add a stop for the instructions. If the labels already meet the chosen size, the presenter can go straight to the next slide. Use **Draw close-up** if you still want to emphasize the graph.
+
+To compare the files, open the two original slides in LastRow. Choose **Save PDF → Create PDF** after reviewing the close-ups. The four-page presentation above is the actual image-based export from the recording. Keep the original slides for selectable text and automatic framing.
 
 ## Inside the recording
 

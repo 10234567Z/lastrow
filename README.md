@@ -18,7 +18,7 @@ One decimal point changes the fastest route from A to D. Try it on a projector:
 
 **←** goes back, **O** shows the full slide, **Esc** returns to review and **?** lists shortcuts. You can also swipe or pair a phone.
 
-[Print the one-page classroom guide](docs/classroom-guide.pdf) for the questions, both answers and a QR code that opens the lesson.
+[Print the one-page guide](https://10234567z.github.io/lastrow/classroom-guide.pdf) for the questions, answers and a QR code that opens the lesson. To use an ordinary PDF viewer, [download the four-page presentation](https://10234567z.github.io/lastrow/shortest-paths-presented.pdf) saved in the demo.
 
 ## Before class
 

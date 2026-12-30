@@ -12,5 +12,8 @@ await Promise.all(['cmaps', 'standard_fonts', 'iccs', 'wasm', 'LICENSE'].map(nam
   cp(path.join(source, name), path.join(output, name), { recursive: true }),
 ))
 
-// Offer the exact lesson from the recording at the same URL in dev and production.
-await copyFile(path.join(root, 'docs/shortest-paths.pdf'), path.join(root, 'public/shortest-paths.pdf'))
+// Serve only the published classroom materials. These remain separate from
+// the application files saved for offline use.
+for (const name of ['shortest-paths.pdf', 'shortest-paths-presented.pdf', 'classroom-guide.pdf']) {
+  await copyFile(path.join(root, 'docs', name), path.join(root, 'public', name))
+}
