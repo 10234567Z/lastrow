@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { SlideDeck } from '../engine/pdf'
-import type { PageInfo, PagePlan, Rect } from '../engine/types'
-import type { RemoteCommand, RemoteScreen } from '../remote/link'
+import type { PageInfo, PagePlan, PlanOptions, Rect } from '../engine/types'
+import type { RemoteCommand } from '../remote/link'
 import { usePhone } from '../remote/Phone'
 import { Modal, Spinner, useViewport } from '../ui/Shared'
 import { advance, currentView, defaultRow, first, planFor, planOptions, type Edits } from './model'
@@ -21,6 +21,10 @@ export interface ActiveSlide {
   plan: PagePlan
   view: number
 }
+
+type Mode =
+  | { screen: 'calibrate' | 'review' }
+  | { screen: 'present'; options: PlanOptions }
 
 function usePage(deck: SlideDeck, number: number) {
   const [page, setPage] = useState<PageInfo>()
@@ -43,7 +47,8 @@ function usePage(deck: SlideDeck, number: number) {
 
 export default function Session({ deck, filename, onClose }: SessionProps) {
   const size = useViewport()
-  const [screen, setScreen] = useState<RemoteScreen>('calibrate')
+  const [mode, setMode] = useState<Mode>({ screen: 'calibrate' })
+  const { screen } = mode
   const [choice, setChoice] = useState<number | null>(null)
   const [cursor, setCursor] = useState(first)
   const [ended, setEnded] = useState(false)
@@ -51,7 +56,10 @@ export default function Session({ deck, filename, onClose }: SessionProps) {
   const [modal, setModal] = useState<'close' | 'export' | null>(null)
   const [notice, setNotice] = useState('')
   const { page, failed, retry } = usePage(deck, cursor.page)
-  const options = useMemo(() => planOptions(size, choice ?? defaultRow), [size, choice])
+  // Going fullscreen can change the viewport. Fit the reviewed views to the
+  // new space without silently adding, replacing or skipping any of them.
+  const reviewOptions = useMemo(() => planOptions(size, choice ?? defaultRow), [size, choice])
+  const options = mode.screen === 'present' ? mode.options : reviewOptions
   const plan = useMemo(() => page && planFor(page, options, edits), [page, options, edits])
   const active = page && plan ? { page, plan, view: currentView(cursor, plan.frames.length) } : undefined
 
@@ -89,7 +97,7 @@ export default function Session({ deck, filename, onClose }: SessionProps) {
   function choose(index: number) {
     setChoice(index)
     showPage(cursor.page)
-    setScreen('review')
+    setMode({ screen: 'review' })
   }
   function start(fullscreen: boolean) {
     if (!active) return
@@ -101,12 +109,12 @@ export default function Session({ deck, filename, onClose }: SessionProps) {
       })
     }
     showPage(cursor.page)
-    setScreen('present')
+    setMode({ screen: 'present', options })
   }
   function exit() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     setEnded(false)
-    setScreen('review')
+    setMode({ screen: 'review' })
   }
   function handlePhone(input: RemoteCommand) {
     if (screen === 'calibrate' && input.type === 'size') choose(input.index)
@@ -140,14 +148,14 @@ export default function Session({ deck, filename, onClose }: SessionProps) {
     <>
       {screen === 'calibrate' ? <SizeCheck
         size={size} choice={choice} phone={phone.control} choose={choose} notify={setNotice}
-        back={() => choice === null ? leave() : setScreen('review')}
+        back={() => choice === null ? leave() : setMode({ screen: 'review' })}
       /> : screen === 'review' ? <Review
         deck={deck} filename={filename} phone={phone.control} onClose={leave} onSave={() => setModal('export')}
-        onPresent={() => start(true)} onSize={() => setScreen('calibrate')} choice={choice ?? defaultRow}
+        onPresent={() => start(true)} onSize={() => setMode({ screen: 'calibrate' })} choice={choice ?? defaultRow}
         active={active} pending={pending} aspect={options.aspect} number={cursor.page}
         showPage={showPage} move={move} custom={edits.has(cursor.page)} edit={edit} notify={setNotice}
       /> : <Presenter
-        active={active} deck={deck} number={cursor.page} pending={pending}
+        active={active} size={size} deck={deck} number={cursor.page} pending={pending}
         move={move} showPage={showPage} exit={exit} ended={ended}
         phone={phone.control} notify={setNotice}
       />}

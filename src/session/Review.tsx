@@ -120,6 +120,14 @@ export function Review(props: ReviewProps) {
   const current = plan?.frames[view - 1]
   const rects = plan?.frames.map(f => f.rect) ?? []
 
+  useEffect(() => {
+    // The docked slide list becomes a full-screen overlay on narrow screens.
+    const layout = matchMedia('(min-width: 1060px)')
+    const changed = () => setSidebar(layout.matches)
+    layout.addEventListener('change', changed)
+    return () => layout.removeEventListener('change', changed)
+  }, [])
+
   function slide(n: number) {
     showPage(n)
     setDrawing(false)

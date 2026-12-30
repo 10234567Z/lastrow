@@ -3,6 +3,7 @@ import {
   ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Keyboard, Maximize, Minimize, RotateCcw, Scan, X,
 } from 'lucide-react'
 import type { SlideDeck } from '../engine/pdf'
+import type { Size } from '../engine/types'
 import { useFullscreen, useKeypress } from '../ui/Shared'
 import { PhoneButton, type PhoneControl } from '../remote/Phone'
 import { coversText, relativeRect } from './model'
@@ -13,6 +14,7 @@ import './presenter.css'
 
 interface Props {
   active?: ActiveSlide
+  size: Size
   deck: SlideDeck
   pending: ReactNode
   number: number
@@ -24,7 +26,7 @@ interface Props {
   notify: (message: string) => void
 }
 
-export function Presenter({ active, deck, number, pending, ended, phone, showPage, move, exit, notify }: Props) {
+export function Presenter({ active, size, deck, number, pending, ended, phone, showPage, move, exit, notify }: Props) {
   const [visible, setVisible] = useState(true)
   const [help, setHelp] = useState(false)
   const { fullscreen, toggleFullscreen } = useFullscreen(notify, exit)
@@ -42,15 +44,14 @@ export function Presenter({ active, deck, number, pending, ended, phone, showPag
     const nav = controls.current
     if (!nav || !active || nav.matches(':hover, :focus-within')) return
     const { width, height, y } = nav.getBoundingClientRect()
-    const screen = { width: window.innerWidth, height: window.innerHeight }
     const view = frame?.rect ?? { x: 0, y: 0, ...active.page }
-    const space = screen.width - width
-    const clear = (x: number) => !coversText(active.plan.regions, view, screen, { x, y, width, height })
+    const space = size.width - width
+    const clear = (x: number) => !coversText(active.plan.regions, view, size, { x, y, width, height })
     if (space < 40 || clear(space / 2)) setDock('center')
     else if (clear(space - 16)) setDock('right')
     else if (clear(16)) setDock('left')
     else setDock('center')
-  }, [active?.plan, frame, ended])
+  }, [active?.plan, frame, ended, size])
 
   function reveal(duration = 2600) {
     clearTimeout(timer.current)

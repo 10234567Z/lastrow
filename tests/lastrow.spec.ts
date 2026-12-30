@@ -235,6 +235,43 @@ test('a hand-drawn image crop survives recalibration until reset', async ({ page
   await expect(guide).toHaveCount(0)
 })
 
+test('keeps the reviewed sequence through fullscreen changes and replans after exit', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 })
+  await page.getByLabel('Choose PDF file').setInputFiles('docs/shortest-paths.pdf')
+  await button(page, /^Line 2\b/).click()
+  await button(page, 'Next slide').click()
+  await expect(button(page, /Preview close-up/)).toHaveCount(3)
+  await button(page, 'Present').click()
+  const presenter = page.getByRole('main', { name: 'Presentation' })
+  await expect(presenter).toBeVisible()
+  if (await page.evaluate(() => document.fullscreenEnabled)) {
+    await page.waitForFunction(() => document.fullscreenElement !== null)
+    await page.keyboard.press('f')
+    await page.waitForFunction(() => !document.fullscreenElement)
+  }
+  await page.setViewportSize({ width: 1366, height: 768 })
+  for (const n of [1, 2, 3]) {
+    await page.keyboard.press('ArrowRight')
+    await expect(presenter).toContainText(`Slide 2 of 2, close-up ${n} of 3`)
+  }
+  await page.keyboard.press('Escape')
+  await button(page, 'Back to full slide').click()
+  await expect(button(page, /Preview close-up/)).toHaveCount(2)
+})
+
+test('a narrower window keeps the editor accessible until the presenter opens the slide list', async ({ page }) => {
+  await open(page)
+  await expect(button(page, 'Hide slide list')).toBeVisible()
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect(button(page, 'Close slides panel')).toHaveCount(0)
+  await button(page, 'Show slide list').click()
+  await button(page, 'Go to slide 2').click()
+  await expect(button(page, 'Show slide list')).toBeVisible()
+  await expect(page.getByText(/No selectable text/)).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await expect(button(page, 'Hide slide list')).toBeVisible()
+})
+
 test('a rejected full-page drag lets the presenter retry without adding a stray close-up', async ({ page }) => {
   await open(page)
   await button(page, 'Next slide').click()

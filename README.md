@@ -23,6 +23,7 @@ One decimal point changes the fastest route from A to D. Try it on a projector:
 ## Before class
 
 - **Review the boxes.** Preview each one, change the reading size, or draw your own. **Show small text** marks what still falls below the target. Scans and text embedded in pictures need manual boxes.
+- **Use the classroom display.** For the closest match, go full screen before choosing a line. Presenting keeps the reviewed sequence even if you resize the window. Return to review to recalculate automatic views for a different screen.
 - **Use a phone.** Select **Pair phone** and scan the QR code. The first phone to join can choose the line and control the slides. Pairing needs internet access and a network that allows WebRTC.
 - **Prepare for no Wi-Fi.** Choose **Use offline → Download app** while online. After **Ready offline**, reopen the same address in the same browser. Bring your PDF separately.
 - **Take a copy.** **Save PDF** puts each full slide before its close-ups. The copy is image-based; keep the original for selectable text and links.
