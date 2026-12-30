@@ -20,6 +20,9 @@ it('keeps manual choices when recalibrating and restores automatic framing on re
   const edits = new Map([[4, [selected]]])
   expect(planFor(page, options, edits).covered).toHaveLength(1)
   expect(planFor(page, { ...options, target: .08 }, edits).remaining).toHaveLength(1)
+  const portrait = planFor(page, { ...options, aspect: .5 }, edits)
+  expect(portrait.frames[0].rect).toEqual(selected)
+  expect(portrait.frames[0].zoom).toBeCloseTo(2.5)
   expect(planFor(page, options, new Map()).frames).toHaveLength(1)
 })
 

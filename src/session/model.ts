@@ -1,4 +1,4 @@
-import { evaluateFrames, frameFromRect, planPage } from '../engine/framing'
+import { evaluateFrames, frameAtBounds, planPage } from '../engine/framing'
 import type { PageInfo, PlanOptions, Rect, Size } from '../engine/types'
 
 export const rows = [.082, .062, .046, .035, .026, .0185] as const
@@ -14,7 +14,7 @@ export function planOptions(screen: Size, row: number): PlanOptions {
 export function planFor(page: PageInfo, options: PlanOptions, edits: Edits) {
   const custom = edits.get(page.pageNumber)
   if (!custom) return planPage(page, options)
-  const frames = custom.map(rect => frameFromRect(page, rect, options.aspect))
+  const frames = custom.map(rect => frameAtBounds(page, rect, options.aspect))
   return evaluateFrames(page, options, frames)
 }
 

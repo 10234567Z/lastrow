@@ -145,7 +145,7 @@ export function Review(props: ReviewProps) {
     }
     setDrawing(false)
     setGuides(true)
-    edit([...rects, rect], 0)
+    edit([...rects, frame.rect], 0)
     notify(`Close-up ${rects.length + 1} added`)
   }
   function commitJump() {

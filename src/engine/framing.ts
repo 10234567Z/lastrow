@@ -31,6 +31,11 @@ export function frameFromRect(page: Size, selection: Rect, aspect: number): Fram
     return { rect: { x: 0, y: 0, width: page.width, height: page.height }, zoom: 1 }
   }
   const rect = windowAt(page, (x1 + x2) / 2, (y1 + y2) / 2, height, aspect)
+  return frameAtBounds(page, rect, aspect)
+}
+
+/** Keep the approved crop intact if the screen or export aspect changes. */
+export function frameAtBounds(page: Size, rect: Rect, aspect: number): Frame {
   return { rect, zoom: span(page, aspect) / span(rect, aspect) }
 }
 
@@ -183,6 +188,32 @@ function marginalRuns(page: Size, regions: TextRun[], small: TextRun[]) {
   return margin
 }
 
+// On a tall screen a column can use the full width and still have room above
+// and below. Exclude fragments of a wider heading or footer in that spare
+// space, without changing scale or cutting through a different line.
+function trimColumn(frame: Frame, regions: TextRun[], options: PlanOptions): Frame {
+  const { rect } = frame
+  const height = rect.width / options.aspect
+  if (height <= rect.height + EPS) return frame
+  const visible = regions.filter(r => right(r) > rect.x && r.x < right(rect) &&
+    bottom(r) > rect.y && r.y < bottom(rect))
+  const keep = visible.filter(r => contains(rect, r) && r.size + EPS >= height * options.target)
+  if (!keep.length) return frame
+  const band = bounds(keep)
+  let above = rect.y, below = bottom(rect)
+  for (const r of visible) {
+    if (contains(rect, r)) continue
+    if (bottom(r) < band.y) above = Math.max(above, bottom(r))
+    if (r.y > bottom(band)) below = Math.min(below, r.y)
+  }
+  const clear = (y: number) => visible.every(r => r.y >= y || bottom(r) <= y)
+  const start = (above + band.y) / 2
+  const end = (below + bottom(band)) / 2
+  const y = above > rect.y && clear(start) ? start : rect.y
+  const y2 = below < bottom(rect) && clear(end) ? end : bottom(rect)
+  return { rect: { ...rect, y, height: y2 - y }, zoom: frame.zoom }
+}
+
 export function planPage(page: PageInfo, options: PlanOptions): PagePlan {
   const { aspect, target, limit = 3 } = options
   const regions = regionsOf(page)
@@ -221,7 +252,7 @@ export function planPage(page: PageInfo, options: PlanOptions): PagePlan {
       }
     }
     if (!best) break
-    frames.push(best)
+    frames.push(trimColumn(best, regions, options))
     plan = assess(regions, page, options, frames)
   }
   return plan

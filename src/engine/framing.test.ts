@@ -191,6 +191,23 @@ describe('automatic framing', () => {
     expect(plan.covered).toEqual(p.runs)
   })
 
+  it('keeps wider title and question fragments out of a narrow column on a tall display', () => {
+    const title = run(42, 70, 44, 'Which route is faster?', 474)
+    const footer = run(44, 474, 22, 'Choose a route and give the total time.', 455)
+    const body = [run(44, 190, 32, 'Travel time', 284), run(44, 238, 24, 'Check the labels', 375),
+      run(68, 306, 24, 'Via B', 240), run(68, 350, 24, 'Via C', 247)]
+    const p = { ...page(title, ...body, footer), width: 960, height: 540 }
+    const aspect = 390 / 844
+    const settings = { aspect, target: .046 * 1.15 * aspect }
+    const plan = planPage(p, settings)
+    const column = plan.frames.find(f => evaluateFrames(p, settings, [f]).covered.includes(body[1]))!
+    for (const r of body) inside(r, column.rect)
+    expect(column.rect.y).toBeGreaterThan(title.y + title.height)
+    expect(column.rect.y + column.rect.height).toBeLessThan(footer.y)
+    expect(plan.covered).toContain(title)
+    expect(plan.remaining).toEqual([footer])
+  })
+
   it('a single manual frame can replace an automatic plan at a new target', () => {
     const p = page(run(35, 250, 14), run(800, 250, 12))
     const manual = frameFromRect(p, { x: 0, y: 100, width: 600, height: 300 }, 2)
