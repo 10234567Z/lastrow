@@ -10,11 +10,13 @@ One decimal point changes the fastest route from A to D. Try it on a projector:
 
 1. **Open a PDF.** Use your own slides or [open the two-page lesson in LastRow](https://10234567z.github.io/lastrow/#lesson). You can also [download the PDF](docs/shortest-paths.pdf).
 2. **Choose a line.** Ask someone at the back to read the chart on the shared screen. Pick the smallest comfortable line. The recording uses line 4 on a 16:9 display.
-3. **Present.** Press **→** to move from the whole slide to the graph. On the next slide, the graph moves to the left. The close-up follows it.
+3. **Present.** On line 4, press **→** to move from the whole slide to the graph. Press **↓** for slide two. The graph moves to the left and the close-up follows it.
 
 | Full slide | Next view |
 | --- | --- |
 | ![A route problem with small travel times on the right](docs/screenshots/04-full-slide.png) | ![The same graph enlarged, with 1.5 minutes between B and D](docs/screenshots/05-close-up.png) |
+
+If the numbers already meet the chosen size, LastRow can skip the close-up. Use **Draw close-up** to emphasize the graph anyway. For a [live classroom walkthrough](docs/demo.md), check the boxes on both slides before you start.
 
 **←** goes back, **O** shows the full slide, **Esc** returns to review and **?** lists shortcuts. You can also swipe or pair a phone.
 

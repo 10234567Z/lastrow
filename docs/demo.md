@@ -9,11 +9,12 @@
 [Open the exercise in LastRow](https://10234567z.github.io/lastrow/#lesson) on the screen the class will see. You can also choose **Try a lesson** on the home page or **Try this lesson** under either video. LastRow reads the two-page PDF and calculates the views when you pick a line.
 
 1. **Choose a reading size.** Ask: “What’s the smallest line you can read comfortably?” Click that line or press its number. To choose from the back, select **Pair phone** and scan the code on the shared screen. Read the letters on the big screen and tap the line number on the phone.
-2. **Press Present.** Ask: “Which route gets us from A to D faster? Is the trip from B to D fifteen minutes or one point five?” Give everyone a moment to decide.
-3. **Press → or tap Next.** The graph fills the screen. “There’s the decimal. Through B it’s 2 + 1.5 = 3.5 minutes. Through C it’s 1 + 3 = 4. B wins.”
-4. **Advance to slide two.** The graph is now on the left. “Does B still win?” Advance once more. “This time B takes 5 minutes, and C takes 3.8. C wins.”
+2. **Check both slides.** Look for a numbered box around each graph. If the labels already meet the chosen size, explain that to the class. To emphasize the graph anyway, choose **Draw close-up** and drag around it. Return to slide one.
+3. **Press Present.** Ask: “Which route gets us from A to D faster? Is the trip from B to D fifteen minutes or one point five?” Give everyone a moment to decide.
+4. **Reveal the decimal.** If you have a graph close-up, press **→** or tap **Next** to reach it. “There’s the decimal. Through B it’s 2 + 1.5 = 3.5 minutes. Through C it’s 1 + 3 = 4. B wins.”
+5. **Press ↓ for slide two.** The graph is now on the left. “Does B still win?” Show the new times. “This time B takes 5 minutes, and C takes 3.8. C wins.”
 
-The recording uses line 4 on a 16:9 screen. A narrower screen or a larger reading size may add a stop for the instructions. If the labels already meet the chosen size, the presenter can go straight to the next slide. Use **Draw close-up** if you still want to emphasize the graph.
+**Rehearsal tip:** On a 16:9 display, line 4 gives one close-up per slide, as in the recording. Lines 1–3 add stops for the instructions. With lines 5–6 the numbers already meet the chosen size. The number of views can change on other screens. **→** advances one view at a time; **↓** always jumps to the next slide.
 
 To compare the files, open the two original slides in LastRow. Choose **Save PDF → Create PDF** after reviewing the close-ups. The four-page presentation above is the actual image-based export from the recording. Keep the original slides for selectable text and automatic framing.
 
