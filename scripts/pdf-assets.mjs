@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises'
+import { cp, copyFile, mkdir, rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
@@ -11,3 +11,6 @@ await mkdir(output, { recursive: true })
 await Promise.all(['cmaps', 'standard_fonts', 'iccs', 'wasm', 'LICENSE'].map(name =>
   cp(path.join(source, name), path.join(output, name), { recursive: true }),
 ))
+
+// Offer the exact lesson from the recording at the same URL in dev and production.
+await copyFile(path.join(root, 'docs/shortest-paths.pdf'), path.join(root, 'public/shortest-paths.pdf'))
