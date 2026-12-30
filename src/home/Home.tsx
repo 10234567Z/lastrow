@@ -46,7 +46,7 @@ function Walkthrough({ recording, autoPlay }: { recording: Recording; autoPlay: 
     <div className="recording">
       <video
         aria-label={`LastRow: ${label} with on-screen instructions`} ref={player}
-        controls={!preview} playsInline autoPlay={autoPlay} preload="metadata"
+        controls={!preview} playsInline autoPlay={!preview} preload="metadata"
         poster={preview ? recordingUrl('lesson.webp') : undefined}
         onError={() => setFormat(format === 'mp4' ? 'webm' : null)}
         src={recordingUrl(`${name}.${format}`)}

@@ -222,6 +222,23 @@ test('an unavailable exercise still lets the presenter open a local PDF', async 
   await expect(button(page, 'Preview close-up 1')).toBeVisible()
 })
 
+test('a late MP4 failure switches to WebM without a second press of Play', async ({ page }) => {
+  let fail!: () => void
+  const pending = new Promise<void>(resolve => { fail = resolve })
+  await page.route(url => url.pathname.endsWith('/demo.mp4'), async route => {
+    await pending
+    await route.abort()
+  })
+  await page.goto('./#demo')
+  const player = page.locator('video')
+  test.skip(await player.evaluate((v: HTMLVideoElement) => new URL(v.src).pathname.endsWith('.webm')),
+    'This browser already uses WebM')
+  await button(page, 'Play · 2:53').click()
+  fail()
+  await expect(player).toHaveAttribute('src', /\/demo\.webm\?v=\d+$/)
+  await checkRecording(player, 173, [[20.5, 'Pair phone']])
+})
+
 test('keeps the instructions available if the walkthrough cannot load', async ({ page }) => {
   await page.route(url => /\/walkthrough\.(mp4|webm)$/.test(url.pathname), route => route.abort())
   await button(page, 'Watch demo').click()
