@@ -29,7 +29,19 @@ async function readPage(deck: SlideDeck, number: number, signal?: AbortSignal) {
   })
 }
 
-function encode(canvas: HTMLCanvasElement): Promise<Blob> {
+async function encode(canvas: HTMLCanvasElement, scratch?: OffscreenCanvas): Promise<Blob> {
+  // Chromium can postpone HTMLCanvasElement.toBlob until idle for several
+  // seconds per view. Reuse one offscreen surface to start encoding promptly.
+  if (scratch) {
+    if (scratch.width !== canvas.width) scratch.width = canvas.width
+    if (scratch.height !== canvas.height) scratch.height = canvas.height
+    const ctx = scratch.getContext('2d', { alpha: false })
+    if (ctx) {
+      ctx.drawImage(canvas, 0, 0)
+      const jpeg = await scratch.convertToBlob({ type: 'image/jpeg', quality: .95 }).catch(() => null)
+      if (jpeg?.type === 'image/jpeg' && jpeg.size) return jpeg
+    }
+  }
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
       if (blob?.type === 'image/jpeg' && blob.size) resolve(blob)
@@ -54,6 +66,8 @@ export async function exportPresentation(
   const pdf = await PDFDocument.create({ updateMetadata: false })
   if (title) pdf.setTitle(title)
   const canvas = document.createElement('canvas')
+  const scratch = typeof OffscreenCanvas !== 'undefined' && typeof OffscreenCanvas.prototype.convertToBlob === 'function'
+    ? new OffscreenCanvas(1, 1) : undefined
   let bytes = 0
   try {
     for (let number = 1; number <= total; number++) {
@@ -72,7 +86,7 @@ export async function exportPresentation(
             rect, width: Math.round(width), height: Math.round(height), pixelRatio: 1, signal,
           })
           signal?.throwIfAborted()
-          const jpeg = await encode(canvas)
+          const jpeg = await encode(canvas, scratch)
           signal?.throwIfAborted()
           bytes += jpeg.size
           if (bytes > maxImageBytes) {
@@ -97,6 +111,7 @@ export async function exportPresentation(
     }
   } finally {
     canvas.width = canvas.height = 0
+    if (scratch) scratch.width = scratch.height = 0
   }
   signal?.throwIfAborted()
   try {

@@ -98,6 +98,20 @@ it('stops mid-slide without reporting completion or disposing the deck', async (
   expect(deck.dispose).not.toHaveBeenCalled()
 })
 
+it('falls back to the source canvas if offscreen JPEG encoding is unavailable', async () => {
+  const drawImage = vi.fn()
+  const offscreen = vi.fn(async () => { throw new Error('JPEG encoding unavailable') })
+  vi.stubGlobal('OffscreenCanvas', class {
+    getContext() { return { drawImage } }
+    convertToBlob() { return offscreen() }
+  })
+  const blob = await exportPresentation(makeDeck(), { aspect: 2, framesFor: () => [] })
+  expect(drawImage).toHaveBeenCalledTimes(2)
+  expect(offscreen).toHaveBeenCalledTimes(2)
+  const doc = await PDFDocument.load(await blob.arrayBuffer())
+  expect(doc.getPageCount()).toBe(2)
+})
+
 it('identifies the failing source slide', async () => {
   const deck = makeDeck()
   deck.getPage = async () => { throw new Error('Unreadable page') }
