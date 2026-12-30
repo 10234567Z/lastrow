@@ -179,6 +179,29 @@ test('the same lesson adapts to three reading sizes on a 16:9 screen', async ({ 
   await expect(boxes).toHaveCount(0)
 })
 
+test('the printable guide links to the lesson and matches the current classroom demo', async ({ page, request }) => {
+  const response = await request.get('./classroom-guide.pdf')
+  expect(response.ok()).toBe(true)
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const task = getDocument({ data: new Uint8Array(await response.body()) })
+  try {
+    const guide = await task.promise
+    expect(guide.numPages).toBe(1)
+    const sheet = await guide.getPage(1)
+    const links = (await sheet.getAnnotations()).map(link => link.url)
+    expect(links).toContain('https://10234567z.github.io/lastrow/#lesson')
+    expect(links).toContain('https://10234567z.github.io/lastrow/#demo')
+    const text = (await sheet.getTextContent()).items.map(item => 'str' in item ? item.str : '').join(' ').replace(/\s+/g, ' ')
+    expect(text).toContain('Pair phone')
+    const duration = /Watch the demo \((\d+:\d{2})\)/.exec(text)?.[1]
+    expect(duration).toBeDefined()
+    await page.goto('./#demo')
+    await expect(button(page, `Play · ${duration}`)).toBeVisible()
+  } finally {
+    await task.destroy()
+  }
+})
+
 test('a fresh lesson link loads the exercise once, and Back returns to the file picker', async ({ page, baseURL }) => {
   let downloads = 0
   page.on('request', request => { if (request.url().endsWith('/shortest-paths.pdf')) downloads++ })
