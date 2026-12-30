@@ -544,6 +544,20 @@ test.describe('narrow phone', () => {
     await expect(button(page, /^Line 4\b/)).toBeVisible()
   })
 
+  test('keeps the phone pairing guide available at the narrowest supported width', async ({ page }) => {
+    await page.setViewportSize({ width: 300, height: 550 })
+    await page.evaluate(() => document.fonts.ready)
+    const guide = button(page, 'How it works')
+    await expect(guide).toBeInViewport({ ratio: 1 })
+    await expect(button(page, 'Watch demo')).toBeInViewport({ ratio: 1 })
+    await guide.tap()
+    const dialog = page.getByRole('dialog', { name: 'How it works' })
+    await expect(dialog).toContainText('Pair phone')
+    await expect(dialog).toContainText('Save PDF')
+    await button(page, 'Try the lesson').tap()
+    await expect(button(page, /^Line 4\b/)).toBeVisible()
+  })
+
   test('offers the lesson alongside the file picker without scrolling', async ({ page }) => {
     const picker = button(page, 'Open a PDF')
     const lesson = button(page, 'Try a lesson')

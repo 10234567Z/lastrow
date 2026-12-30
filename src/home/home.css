@@ -201,7 +201,10 @@
   .classroom { width: min(87vw, 388px); }
 }
 @media (max-width: 350px) {
-  .guide-button.btn { display: none; }
+  .home-header .brand { font-size: 20px; }
+  .home-header .brand img { width: 27px; height: 27px; }
+  .home-header nav { gap: 2px; }
+  .watch-button.btn { padding-inline: 6px; gap: 4px; font-size: 12px; }
   .steps li { padding: 0 6px; }
 }
 @media (min-width: 821px) and (max-height: 780px) {
