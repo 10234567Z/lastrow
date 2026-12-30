@@ -24,7 +24,7 @@ One decimal point changes the fastest route from A to D. Try it on a projector:
 
 - **Review the boxes.** Preview each one, change the reading size, or draw your own. **Show small text** marks what still falls below the target. Scans and text embedded in pictures need manual boxes.
 - **Use the classroom display.** For the closest match, go full screen before choosing a line. Presenting keeps the reviewed sequence even if you resize the window. Return to review to recalculate automatic views for a different screen.
-- **Use a phone.** Select **Pair phone** and scan the QR code. The first phone to join can choose the line and control the slides. Pairing needs internet access and a network that allows WebRTC.
+- **Use a phone.** Select **Pair phone** and scan the QR code. The first phone to join can choose the line and control the slides. Use the same Wi-Fi with internet access. If the network blocks direct connections, use the keyboard or the on-screen controls.
 - **Prepare for no Wi-Fi.** Choose **Use offline → Download app** while online. After **Ready offline**, reopen the same address in the same browser. Bring your PDF separately.
 - **Take a copy.** **Save PDF** puts each full slide before its close-ups. The copy is image-based; keep the original for selectable text and links.
 
@@ -36,7 +36,7 @@ One decimal point changes the fastest route from A to D. Try it on a projector:
 
 On [398 pages from seven public lectures](docs/measurements.md), line 4 at 16:9 produced 382 close-ups. Of 3,663 small text runs, 2,776 reached the target size. This measures PDF geometry; actual readability depends on the room and the reader.
 
-**Privacy:** Opening, presenting and [exporting](src/engine/export.ts) happen in your browser. There is no account or PDF upload. The optional [phone controller](src/remote/link.ts) uses PeerJS for signaling. The data channel carries a pairing token, screen modes and button presses. The offline installation caches application files only.
+**Privacy:** Opening, presenting and [exporting](src/engine/export.ts) happen in your browser. There is no account or PDF upload. The optional [phone controller](src/remote/link.ts) uses PeerJS for signaling and Cloudflare STUN for address discovery. The encrypted WebRTC data channel carries a pairing token, screen modes and button presses. The offline installation caches application files only.
 
 ## Run locally
 

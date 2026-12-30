@@ -172,7 +172,7 @@ export function Home({ onOpen, onLesson }: { onOpen: () => void; onLesson: () =>
       {dialog === 'privacy' && <Modal title="Your PDF stays here" onClose={closeDialog}>
         <div className="privacy-copy">
           <p>LastRow reads and draws your slides in this browser. It never uploads your PDF or saves it to an account. Closing the tab discards the session.</p>
-          <p>Phone pairing is optional. PeerJS connects the two browsers using network information and random IDs. The connection carries button presses and the current mode. Your slides stay on this device.</p>
+          <p>Phone pairing is optional. PeerJS helps the browsers find each other using random IDs. Cloudflare helps them discover their network addresses. The encrypted connection carries a pairing code, button presses and the current mode. Your slides stay on this device.</p>
           <p>If you save a PDF, it goes to your downloads.</p>
         </div>
       </Modal>}

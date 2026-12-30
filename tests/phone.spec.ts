@@ -19,7 +19,7 @@ async function observeMessages(tab: Page) {
   return () => tab.evaluate(() => Reflect.get(window, 'sentMessages') as string[])
 }
 
-// Opt in because this uses the public PeerJS signaling service and real WebRTC.
+// Opt in because this uses PeerJS signaling, Cloudflare STUN and real WebRTC.
 if (process.env.LASTROW_E2E_PHONE === '1') {
   test('a separate mobile browser pairs from the QR code and controls the live lesson', async ({ page, browser }) => {
     test.setTimeout(80_000)

@@ -1,4 +1,4 @@
-import { Peer, util, type DataConnection } from 'peerjs'
+import { Peer, type DataConnection } from 'peerjs'
 
 export type RemoteCommand =
   | { type: 'size'; index: number }
@@ -115,11 +115,12 @@ function link(callbacks: Host | Phone, code?: string) {
   try {
     if (code !== undefined && !/^[a-f0-9]{32}\.[a-f0-9]{32}$/.test(code)) throw new Error('Invalid code')
     const [id, secret] = code === undefined ? [token(), token()] : code.split('.')
-    // Keep PeerJS's public relays, omitting the third-party STUN service.
-    const iceServers = util.defaultConfig.iceServers.filter(server =>
-      [server.urls].flat().every(url => url.endsWith('.turn.peerjs.com:3478')),
-    )
-    const local = new Peer(code === undefined ? id : token(), { secure: true, config: { iceServers } })
+    // Try the public address discovered by STUN alongside local candidates.
+    // Keep button presses on a direct, encrypted WebRTC data channel.
+    const local = new Peer(code === undefined ? id : token(), {
+      secure: true,
+      config: { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] },
+    })
     peer = local
     deadline(20_000)
     local.on('error', lost)

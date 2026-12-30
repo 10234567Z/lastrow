@@ -16,7 +16,7 @@ class FakePeer extends EventEmitter {
   disconnect = vi.fn(() => this.emit('disconnected'))
   destroy = vi.fn(() => this.emit('close'))
 
-  constructor(readonly id: string) {
+  constructor(readonly id: string, readonly options: { secure: boolean; config: RTCConfiguration }) {
     super()
     peers.push(this)
   }
@@ -24,7 +24,6 @@ class FakePeer extends EventEmitter {
 
 vi.mock('peerjs', () => ({
   get Peer() { return FakePeer },
-  util: { defaultConfig: { iceServers: [] } },
 }))
 
 beforeEach(() => {
@@ -99,6 +98,12 @@ it('keeps the secret off signaling and waits for a screen before sending command
   const onScreen = vi.fn()
   const phone = joinClicker(code, { onStatus: vi.fn(), onScreen })
   const peer = peers[1]
+  for (const side of peers) {
+    expect(side.options).toEqual({
+      secure: true,
+      config: { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] },
+    })
+  }
   peer.emit('open')
   expect(peer.connect).toHaveBeenCalledWith(id, { serialization: 'raw', reliable: true })
   const { channel } = peer

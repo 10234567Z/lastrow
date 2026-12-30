@@ -113,7 +113,7 @@ function Invitation({ code }: { code: string }) {
           try { await navigator.clipboard.writeText(link); setCopy('done') }
           catch { setCopy('failed') }
         }}>{copy === 'done' ? <><Check size={17} />Link copied</> : <><Copy size={17} />Copy pairing link</>}</button>}
-      <p className="note">Code expires in 3 minutes. Pairing uses PeerJS and needs internet. Your PDF stays on this device.</p>
+      <p className="note">Code expires in 3 minutes. Use the same Wi-Fi with internet access. PeerJS and Cloudflare help you connect. Your PDF stays here.</p>
     </div>
   )
 }
