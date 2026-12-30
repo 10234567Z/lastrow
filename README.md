@@ -18,6 +18,8 @@ One decimal point changes the fastest route from A to D. Try it on a projector:
 
 **←** goes back, **O** shows the full slide, **Esc** returns to review and **?** lists shortcuts. You can also swipe or pair a phone.
 
+[Print the one-page classroom guide](docs/classroom-guide.pdf) for the questions, both answers and a QR code that opens the lesson.
+
 ## Before class
 
 - **Review the boxes.** Preview each one, change the reading size, or draw your own. **Show small text** marks what still falls below the target. Scans and text embedded in pictures need manual boxes.

@@ -1,6 +1,6 @@
 # Does that say 15 or 1.5?
 
-[Watch the classroom demo (2:24)](https://10234567z.github.io/lastrow/#demo) · [Quick tour (0:52)](https://10234567z.github.io/lastrow/#watch) · [Download the exercise PDF](https://10234567z.github.io/lastrow/shortest-paths.pdf)
+[Watch the classroom demo (2:24)](https://10234567z.github.io/lastrow/#demo) · [Quick tour (0:52)](https://10234567z.github.io/lastrow/#watch) · [Download the exercise PDF](https://10234567z.github.io/lastrow/shortest-paths.pdf) · [Print the teacher’s guide](classroom-guide.pdf)
 
 ## Try it with a room
 
