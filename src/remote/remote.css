@@ -1,0 +1,27 @@
+.phone-button.connected { color: var(--green); background: #e2f2d7; }
+.phone-button.connected::before { display: block; content: ''; width: 7px; height: 7px; background: #12845b; border-radius: 50%; }
+.invitation { text-align: center; }
+.invitation > svg { display: block; margin: 14px auto; border-radius: 16px; border: 1px solid var(--rule); max-width: 100%; }
+.invitation .note { margin-top: 16px; font-size: 14px; }
+.invitation input { width: 100%; padding: 10px; border: 1px solid var(--rule); border-radius: 9px; }
+.remote {
+  margin: auto; min-height: 100svh; width: min(100%, 520px);
+  padding: 22px; display: flex; flex-direction: column;
+}
+.remote header { display: flex; align-items: center; justify-content: space-between; }
+.remote main { margin: auto; text-align: center; padding: 32px 0; width: 100%; }
+.remote h1 { font: 740 34px/1.05 var(--display); letter-spacing: -.04em; text-wrap: balance; }
+.remote main p { color: var(--muted); font-size: 18px; margin: 16px auto 32px; text-wrap: balance; }
+.remote-keys, .remote-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.remote-keys { margin: 30px auto; }
+.remote-keys .btn { min-height: 84px; font-size: 17px; }
+.remote-keys .btn.primary { grid-column: span 2; min-height: clamp(112px, 22dvh, 200px); font-size: 28px; }
+.remote-rows button {
+  font: 680 38px/1 var(--display); color: var(--forest);
+  background: #ecf3e5; border: 1px solid #c4d6c1; border-radius: 16px;
+  min-height: clamp(58px, 12dvh, 100px);
+}
+.remote-rows button:active { background: var(--mint); }
+@media (max-width: 660px) {
+  .phone-button.btn { padding: 0 9px; gap: 3px; }
+}
