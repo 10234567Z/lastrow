@@ -95,7 +95,9 @@ export function useFullscreen(notify: (message: string) => void, leaveOnEsc?: ()
 }
 
 export function useKeypress(handler: (key: string, event: KeyboardEvent) => void) {
-  useEffect(() => {
+  // Switch handlers with the visible slide. A passive effect can leave the
+  // loading screen's handler in place for the first key after a PDF page loads.
+  useLayoutEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing ||
           event.defaultPrevented || document.querySelector('dialog[open]')) return

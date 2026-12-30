@@ -403,6 +403,27 @@ test('Space advances after clicking presenter controls but activates a keyboard-
   await expect(presenter).toContainText('Slide 2 of 2, close-up 1 of 1')
 })
 
+test('the first key after a new slide becomes ready uses its new close-ups', async ({ page }) => {
+  await page.getByLabel('Choose PDF file').setInputFiles('docs/shortest-paths.pdf')
+  await button(page, /^Line 4\b/).click()
+  await button(page, 'Present').click()
+  const presenter = page.getByRole('main', { name: 'Presentation' })
+  await expect(slide(page)).toBeVisible()
+  // Send the next key in the same frame that replaces the loading indicator
+  // with slide two. Waiting for the canvas to paint would hide a stale handler.
+  await presenter.evaluate(main => {
+    const ready = new MutationObserver(() => {
+      if (!main.textContent?.includes('Slide 2 of 2') || !main.querySelector('.slide-box')) return
+      ready.disconnect()
+      main.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+    })
+    ready.observe(main, { childList: true, subtree: true, characterData: true })
+  })
+  await page.keyboard.press('ArrowDown')
+  await expect(presenter).toContainText('Slide 2 of 2, close-up 1 of 1')
+  await expect(presenter.locator('[data-page="2"] .paint-detail canvas')).toBeVisible()
+})
+
 test('downloaded PDF renders both originals followed by their respective crops', async ({ page }) => {
   await open(page)
   await drawOnImage(page)
