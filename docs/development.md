@@ -55,6 +55,8 @@ npx playwright show-report
 
 **Phone pairing:** Open the presenter page at an HTTPS address the phone can reach. The QR code uses the current page address, so a loopback URL points back to the phone. Scan within three minutes and keep the code private. Both devices need internet access for PeerJS signaling; networks that block WebRTC or its relays can prevent pairing.
 
+To test pairing with two Chromium contexts on one computer, run `LASTROW_E2E_PHONE=1 npm run test:e2e -- tests/phone.spec.ts`. This opt-in test decodes the rendered QR code, controls the presentation over WebRTC and checks the messages sent in both directions. It contacts the public PeerJS service. Add `LASTROW_E2E_URL` to test a specific deployment.
+
 ## Publish to GitHub Pages
 
 Use a GitHub repository as `origin` with permission to push to `gh-pages`. Commit your changes and push `main` first. `scripts/deploy.mjs` requires a clean working tree and checks that `HEAD` matches `main` on `origin`.
