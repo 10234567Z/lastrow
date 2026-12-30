@@ -91,9 +91,8 @@ function candidates(page: Size, { aspect, target }: PlanOptions, todo: TextRun[]
   const overview = span(page, aspect)
   const seen = new Set<string>()
   const frames: Frame[] = []
-  function add(box: Rect, height: number) {
-    const rect = windowAt(page, box.x + box.width / 2, box.y + box.height / 2, height, aspect)
-    const key = `${rect.x.toFixed(4)}:${rect.y.toFixed(4)}:${height.toFixed(4)}`
+  function add(rect: Rect) {
+    const key = [rect.x, rect.y, rect.width, rect.height].map(n => n.toFixed(4)).join(':')
     if (seen.has(key)) return
     seen.add(key)
     frames.push({ rect, zoom: overview / span(rect, aspect) })
@@ -107,7 +106,8 @@ function candidates(page: Size, { aspect, target }: PlanOptions, todo: TextRun[]
     if (span(box, aspect) > max + EPS) return
     function padded(b: Rect) {
       const height = span({ width: b.width + 3 * em, height: b.height + 3 * em }, aspect)
-      add(b, Math.min(max, Math.max(height, 13 * em, overview / MAX_ZOOM)))
+      add(windowAt(page, b.x + b.width / 2, b.y + b.height / 2,
+        Math.min(max, Math.max(height, 13 * em, overview / MAX_ZOOM)), aspect))
     }
     padded(box)
     // Keep nearby, already readable labels (e.g. nodes around edge weights)
@@ -134,6 +134,9 @@ function candidates(page: Size, { aspect, target }: PlanOptions, todo: TextRun[]
       const cx = r.x + r.width / 2 + fx * (height * aspect - r.width)
       const cy = r.y + r.height / 2 + fy * (height - r.height)
       const rect = windowAt(page, cx, cy, height, aspect)
+      // Recentering a group can slice through adjacent lines. Also score
+      // the largest original window that meets the target.
+      if (height === h) add(rect)
       const group = []
       for (const s of todo) {
         if (s.size + EPS >= r.size && contains(rect, s)) group.push(s)
@@ -147,21 +150,36 @@ function candidates(page: Size, { aspect, target }: PlanOptions, todo: TextRun[]
   return frames
 }
 
-// A running header can arrive as several separate words. Discount only
-// single-line bands with substantial text, keeping short edge labels eligible.
-function marginalRuns(page: Size, small: TextRun[]) {
+function marginalRuns(page: Size, regions: TextRun[], small: TextRun[]) {
   const margin = new Set<TextRun>()
-  const top = small.filter(r => bottom(r) <= page.height * .1)
-  const foot = small.filter(r => r.y >= page.height * .92)
-  for (const band of [top, foot]) {
-    if (!band.length || band.length === small.length) continue
+  const titles = new Set<TextRun>()
+  const smallSet = new Set(small)
+  for (const top of [true, false]) {
+    // Inspect the whole outer line: a superscript may be its only small run.
+    // Don't merge a nearby caption or the last line of a paragraph into it.
+    const distance = (r: Rect) => top ? r.y : page.height - bottom(r)
+    const edge = regions.filter(r => distance(r) + r.height <= page.height * (top ? .1 : .08))
+    if (!edge.length) continue
+    const outer = edge.reduce((a, b) => distance(a) < distance(b) ? a : b)
+    const band = edge.filter(r => Math.abs(r.y + r.height / 2 - outer.y - outer.height / 2)
+      <= .45 * Math.max(outer.height, r.height))
     const box = bounds(band)
-    if (band.every(r => r.height * 1.5 >= box.height) &&
-      band.reduce((sum, r) => sum + r.width / r.size, 0) >= 5) {
+    const length = band.reduce((sum, r) => sum + r.width / r.size, 0)
+    // Require widely separated fields with substantial text to suppress
+    // a line on its own. Short axis labels or a lone caption stay eligible.
+    if (!band.some(r => r.width >= 4 * r.size)) continue
+    const ink = band.reduce((sum, r) => sum + r.width, 0)
+    if (box.width >= .65 * page.width && box.width - ink >= .1 * page.width &&
+      length >= 10) {
       for (const r of band) margin.add(r)
+    } else if (length >= 5 && band.length === edge.length && band.every(r => smallSet.has(r))) {
+      for (const r of band) titles.add(r)
     }
   }
-  if (margin.size === small.length) margin.clear()
+  // Less certain running titles only yield to actual detail elsewhere.
+  if (small.some(r => !margin.has(r) && !titles.has(r))) {
+    for (const r of titles) margin.add(r)
+  }
   return margin
 }
 
@@ -171,30 +189,29 @@ export function planPage(page: PageInfo, options: PlanOptions): PagePlan {
   const frames: Frame[] = []
   let plan = assess(regions, page, options, frames)
   const minSize = span(page, aspect) * target / MAX_ZOOM
-  const margins = marginalRuns(page, plan.small)
+  const margins = marginalRuns(page, regions, plan.small)
+  const content = regions.filter(r => !margins.has(r))
   while (frames.length < Math.floor(limit)) {
-    const todo = plan.remaining.filter(r => r.size + EPS >= minSize && span(r, aspect) * target <= r.size + EPS)
-    if (!todo.some(r => !margins.has(r))) break
+    const todo = plan.remaining.filter(r => !margins.has(r) && r.size + EPS >= minSize &&
+      span(r, aspect) * target <= r.size + EPS)
+    if (!todo.length) break
     let best: Frame | undefined
-    let bestScore = -Infinity
-    for (const frame of candidates(page, options, todo, regions)) {
+    // Skip a stop if the cost of clipping surrounding text outweighs its gain.
+    let bestScore = 0
+    for (const frame of candidates(page, options, todo, content)) {
       const { rect } = frame
       const threshold = span(rect, aspect) * target
       let gain = 0, cuts = 0, context = 0, tight = 0
-      let body = false
       for (const r of todo) {
         if (r.size + EPS < threshold || !contains(rect, r)) continue
-        const margin = margins.has(r)
-        if (!margin) body = true
-        gain += margin ? .1 : 1
+        gain++
         if (Math.min(r.x - rect.x, r.y - rect.y, right(rect) - right(r), bottom(rect) - bottom(r)) < .5 * r.size) tight++
       }
-      // Avoid a dedicated stop for an isolated running header or footer.
-      if (!body) continue
+      if (!gain) continue
       for (const r of regions) {
         if (right(r) <= rect.x || bottom(r) <= rect.y || r.x >= right(rect) || r.y >= bottom(rect)) continue
-        if (!contains(rect, r)) cuts++
-        else if (r.size + EPS >= threshold) context++
+        if (!contains(rect, r)) cuts += margins.has(r) ? .25 : 1
+        else if (r.size + EPS >= threshold && !margins.has(r)) context++
       }
       const score = gain + .08 * Math.min(context, gain * 2) - .4 * cuts -
         .12 * tight - .7 * gain / frame.zoom

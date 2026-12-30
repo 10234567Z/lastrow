@@ -75,6 +75,57 @@ describe('evaluation', () => {
 })
 
 describe('automatic framing', () => {
+  it.each([8, 479])('leaves a widely spaced running line at y = %i for manual review', y => {
+    const fields = [run(10, y, 12, 'Course materials', 100), run(410, y, 12, 'Teaching staff', 90),
+      run(893, y, 12, 'Spring term', 80)]
+    const p = page(run(60, 180, 30, 'Slide body', 200), ...fields)
+    const plan = planPage(p, options)
+    expect(plan.frames).toEqual([])
+    expect(plan.remaining).toEqual(fields)
+    expect(evaluateFrames(p, options, [frameFromRect(p, fields[0], options.aspect)]).covered)
+      .toEqual([fields[0]])
+  })
+
+  it('recognizes a footer even when only its superscript needs enlargement', () => {
+    const suffix = run(184, 472, 12, 'rd', 11)
+    const p = page(run(10, 472, 21, 'Conference 3', 170), suffix,
+      run(716, 472, 21, 'Session notes', 190))
+    const plan = planPage(p, options)
+    expect(plan.remaining).toEqual([suffix])
+    expect(plan.frames).toHaveLength(0)
+  })
+
+  it('prioritizes the line just above a footer and leaves a lone caption eligible', () => {
+    const caption = run(180, 461, 12, 'Length of the shortest path', 230)
+    const fields = [run(0, 482, 10, 'Department', 95), run(810, 482, 10, 'Term dates', 85)]
+    for (const p of [page(caption), page(caption, ...fields)]) {
+      const plan = planPage(p, options)
+      expect(plan.frames).toHaveLength(1)
+      expect(plan.covered).toContain(caption)
+    }
+  })
+
+  it('keeps an axis of short labels eligible alongside other small text', () => {
+    const p = page(run(40, 190), ...[0, 330, 660, 966].map(x => run(x, 480, 12, String(x))))
+    expect(planPage(p, options).covered).toEqual(p.runs)
+  })
+
+  it('skips an isolated fragment when every view would cut several lines', () => {
+    const p = page(run(490, 240, 10, '+', 6),
+      ...[172, 195, 218, 260, 283, 306].map(y => run(30, y, 20, 'Wide line', 920)))
+    const plan = planPage(p, options)
+    expect(plan.frames).toEqual([])
+    expect(plan.remaining).toEqual([p.runs[0]])
+  })
+
+  it('backs out to keep a wide surrounding line intact when the detail stays readable', () => {
+    const p = page(run(487, 240), run(300, 180, 24, 'A contextual explanation', 400))
+    const plan = planPage(p, options)
+    expect(plan.covered).toEqual([p.runs[0]])
+    expect(plan.frames).toHaveLength(1)
+    for (const r of p.runs) inside(r, plan.frames[0].rect)
+  })
+
   it('uses the implicit overview for empty and already legible pages', () => {
     for (const p of [page(), page(run(0, 0, 20), run(80, 80, 32))]) {
       expect(planPage(p, options)).toEqual({
