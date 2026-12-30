@@ -80,6 +80,9 @@ async function checkRecording(video: Locator, duration: number, captions: [numbe
     return [v.videoWidth, v.videoHeight, v.muted, v.textTracks[0].kind]
   })
   expect(media).toEqual([1920, 1080, false, 'captions'])
+  // Guard against per-frame backdrop blur without relying on a particular CPU speed.
+  const filter = await video.evaluate(v => getComputedStyle(v.closest('dialog')!, '::backdrop').backdropFilter)
+  expect(filter).toBe('none')
   expect(await video.evaluate((v: HTMLVideoElement) => v.duration)).toBeCloseTo(duration, 1)
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].cues?.length)).toBeGreaterThan(10)
   for (const [time, text] of captions) {

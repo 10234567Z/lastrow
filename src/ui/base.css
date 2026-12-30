@@ -101,7 +101,9 @@ a:hover { text-decoration-thickness: 2px; }
   overscroll-behavior: contain;
 }
 .modal[open] { animation: modal-in .18s ease-out both; }
-.modal::backdrop { background: #0b251fp0; backdrop-filter: blur(4px); }
+.modal::backdrop { background: rgb(0 0 0 / 10%); backdrop-filter: blur(4px); }
+/* Software renderers can repaint a full-screen blur on every video frame. */
+.modal:has(video)::backdrop { background: #0b251fef; backdrop-filter: none; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(10px); } }
 .modal-inner { padding: 27px 28px 28px; }
 .modal-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
