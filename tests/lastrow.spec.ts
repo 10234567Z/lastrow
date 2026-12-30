@@ -1,0 +1,196 @@
+import { readFile } from 'node:fs/promises'
+import { createCanvas } from '@napi-rs/canvas'
+import { expect, test as base, type Page } from '@playwright/test'
+import { PDFDocument, rgb } from 'pdf-lib'
+
+async function slides() {
+  const pdf = await PDFDocument.create()
+  const first = pdf.addPage([960, 540])
+  first.drawText('Annual observations', { x: 50, y: 440, size: 56 })
+  first.drawRectangle({ x: 630, y: 70, width: 300, height: 145, color: rgb(1, 0, 0) })
+  first.drawText('Sample count: 123', { x: 730, y: 140, size: 10 })
+
+  // A real raster-only page: the left quarter is green and the rest blue.
+  const image = createCanvas(160, 90)
+  const ctx = image.getContext('2d')
+  ctx.fillStyle = '#0000ff'
+  ctx.fillRect(0, 0, 160, 90)
+  ctx.fillStyle = '#00ff00'
+  ctx.fillRect(0, 0, 40, 90)
+  const png = await pdf.embedPng(image.toBuffer('image/png'))
+  pdf.addPage([960, 540]).drawImage(png, { width: 960, height: 540 })
+  return { name: 'Observations.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()) }
+}
+
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true })
+const slide = (page: Page) => page.getByRole('main').locator('canvas').first()
+
+async function open(page: Page, file?: Awaited<ReturnType<typeof slides>>) {
+  const picker = page.waitForEvent('filechooser')
+  await button(page, 'Open a PDF').click()
+  await (await picker).setFiles(file ?? await slides())
+  await button(page, /^Line 4\b/).click()
+  await expect(slide(page)).toBeVisible()
+}
+
+async function drawOnImage(page: Page) {
+  await button(page, 'Next slide').click()
+  await expect(page.getByText(/No selectable text/)).toBeVisible()
+  await expect(button(page, /Preview close-up/)).toHaveCount(0)
+  await button(page, 'Draw close-up').click()
+  const overlay = page.getByRole('group', { name: 'Draw a close-up' })
+  await expect(overlay).toBeVisible()
+  const bounds = (await overlay.boundingBox())!
+  await page.mouse.move(bounds.x + bounds.width * .03, bounds.y + bounds.height * .3)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + bounds.width * .21, bounds.y + bounds.height * .48, { steps: 5 })
+  await page.mouse.up()
+  await expect(button(page, 'Preview close-up 1')).toBeVisible()
+}
+
+const test = base.extend({
+  page: async ({ page, context, baseURL }, use) => {
+    const origin = new URL(baseURL!).origin
+    const unexpected: string[] = []
+    context.on('request', request => {
+      const url = new URL(request.url())
+      if (/^https?:$/.test(url.protocol) && (url.origin !== origin || request.method() !== 'GET')) {
+        unexpected.push(`${request.method()} ${url}`)
+      }
+    })
+    function monitorSockets(tab: Page) {
+      tab.on('websocket', socket => {
+        // An externally supplied development server may have an HMR socket.
+        if (new URL(socket.url().replace(/^ws/, 'http')).origin !== origin) unexpected.push(socket.url())
+      })
+    }
+    monitorSockets(page)
+    context.on('page', monitorSockets)
+    await page.goto('./')
+    await use(page)
+    expect(unexpected, 'Unexpected network activity without clicker pairing').toEqual([])
+  },
+})
+
+test('automatically targets the small label; removing and resetting restores it', async ({ page }) => {
+  await open(page)
+  const guide = button(page, 'Preview close-up 1')
+  await expect(guide).toBeVisible()
+  const paper = (await slide(page).boundingBox())!
+  const box = (await guide.boundingBox())!
+  expect(box.x).toBeGreaterThan(paper.x + paper.width / 2)
+  expect(box.y).toBeGreaterThan(paper.y + paper.height / 2)
+  await guide.click()
+  await expect(page.getByText(/Close-up 1 of 1/)).toBeVisible()
+  await button(page, 'Back to full slide').click()
+  await button(page, 'Remove close-up 1').click()
+  await expect(guide).toHaveCount(0)
+  await button(page, 'Reset slide').click()
+  await expect(guide).toBeVisible()
+})
+
+test('a hand-drawn image crop survives recalibration until reset', async ({ page }) => {
+  await open(page)
+  await drawOnImage(page)
+  const guide = button(page, 'Preview close-up 1')
+  const before = await guide.boundingBox()
+  await button(page, /Reading size/).click()
+  await button(page, /^Line 2\b/).click()
+  await expect(button(page, /Reading size.*Line 2/)).toBeVisible()
+  await expect(guide).toBeVisible()
+  expect(await guide.boundingBox()).toEqual(before)
+  await button(page, 'Reset slide').click()
+  await expect(guide).toHaveCount(0)
+})
+
+test('keyboard presentation traverses views and slides, finishes, restarts and exits', async ({ page }) => {
+  await open(page)
+  const status = page.getByRole('main', { name: 'Presentation' }).getByRole('status').filter({ hasText: /^Slide / })
+  async function press(key: string, description: string) {
+    await page.keyboard.press(key)
+    await expect(status).toHaveText(description)
+    await expect(slide(page)).toBeVisible()
+  }
+  const first = 'Slide 1 of 2, full slide'
+  const detail = 'Slide 1 of 2, close-up 1 of 1'
+  const last = 'Slide 2 of 2, full slide'
+  await press('p', first)
+  await press('ArrowRight', detail)
+  await press('Space', last)
+  await press('ArrowLeft', detail)
+  await press('o', first)
+  await press('End', last)
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('heading', { name: /last slide/ })).toBeVisible()
+  await button(page, 'Start over').click()
+  await expect(status).toHaveText(first)
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Present')).toBeEnabled()
+  await expect(page.getByLabel('Slide number')).toHaveValue('1')
+})
+
+test('downloaded PDF renders both originals followed by their respective crops', async ({ page }) => {
+  await open(page)
+  await drawOnImage(page)
+  await button(page, 'Save PDF').click()
+  const pending = page.waitForEvent('download')
+  await button(page, 'Create PDF').click()
+  const download = await pending
+  const buffer = await readFile(await download.path())
+  expect((await PDFDocument.load(buffer)).getPageCount()).toBe(4)
+
+  const viewer = await page.context().newPage()
+  await viewer.goto('./')
+  await open(viewer, { name: download.suggestedFilename(), mimeType: 'application/pdf', buffer })
+  for (const color of ['white', 'red', 'blue', 'green']) {
+    if (color !== 'white') await button(viewer, 'Next slide').click()
+    await expect.poll(() => slide(viewer).evaluate(canvas => {
+      const c = canvas as HTMLCanvasElement
+      const [r, g, b] = c.getContext('2d')!.getImageData(c.width / 2, c.height / 2, 1, 1).data
+      if (Math.min(r, g, b) > 230) return 'white'
+      if (r > 220 && g < 40 && b < 40) return 'red'
+      if (b > 220 && r < 40 && g < 40) return 'blue'
+      if (g > 220 && r < 40 && b < 40) return 'green'
+      return [r, g, b]
+    })).toBe(color)
+  }
+})
+
+test('recovers from a corrupt PDF and accepts a dropped file', async ({ page }) => {
+  await page.getByLabel('Choose PDF file').setInputFiles({
+    name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('broken'),
+  })
+  await expect(page.getByRole('alert')).toContainText(/could not be read as a PDF/)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const file = await slides()
+  const dataTransfer = await page.evaluateHandle(({ bytes, name }) => {
+    const data = new DataTransfer()
+    data.items.add(new File([new Uint8Array(bytes)], name, { type: 'application/pdf' }))
+    return data
+  }, { bytes: [...file.buffer], name: file.name })
+  await page.locator('body').dispatchEvent('dragover', { dataTransfer })
+  await expect(page.getByText('Drop your PDF to open it')).toBeVisible()
+  await page.locator('body').dispatchEvent('drop', { dataTransfer })
+  await button(page, 'Use default size').click()
+  await expect(button(page, 'Preview close-up 1')).toBeVisible()
+})
+
+test.describe('narrow phone', () => {
+  test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
+
+  test('displays a usable slide and supports touch navigation and drawing', async ({ page }) => {
+    await open(page)
+    await expect(slide(page)).toBeInViewport({ ratio: .95 })
+    expect((await slide(page).boundingBox())!.width).toBeGreaterThan(250)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    await button(page, 'Next slide').tap()
+    await expect(page.getByText(/No selectable text/)).toBeVisible()
+    await button(page, 'Draw close-up').tap()
+    await page.getByRole('group', { name: 'Draw a close-up' }).tap()
+    await expect(button(page, /^Close-up 1\b/)).toBeVisible()
+    await expect(button(page, 'Preview close-up 1')).toBeVisible()
+    await button(page, 'Remove close-up 1').tap()
+    await expect(button(page, /^Close-up 1\b/)).toHaveCount(0)
+  })
+})
