@@ -46,9 +46,10 @@ if (process.env.LASTROW_E2E_OFFLINE === '1' && process.env.LASTROW_E2E_URL) {
       return (await (await caches.open(key)).keys()).map(request => request.url)
     })
     expect(paths.some(path => path.includes('pdf.worker'))).toBe(true)
+    expect(paths.some(path => path.endsWith('/third-party-licenses.txt'))).toBe(true)
     for (const url of paths) {
       expect(url.startsWith(page.url())).toBe(true)
-      expect(url).toMatch(/\.(?:html|css|m?js|woff2?|ttf|svg|bcmap|icc|pfb|wasm)$/)
+      expect(url).toMatch(/(?:\/third-party-licenses\.txt|\.(?:html|css|m?js|woff2?|ttf|svg|bcmap|icc|pfb|wasm))$/)
     }
     await page.reload()
     await button('Use offline').click()

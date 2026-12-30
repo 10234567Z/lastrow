@@ -11,7 +11,7 @@
     "dev": "vite",
     "prebuild": "node scripts/pdf-assets.mjs",
     "build": "vite build",
-    "postbuild": "node scripts/offline.mjs",
+    "postbuild": "node scripts/postbuild.mjs",
     "deploy": "node scripts/deploy.mjs",
     "measure": "node scripts/measure.mjs",
     "preview": "vite preview",

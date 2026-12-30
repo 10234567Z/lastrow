@@ -7,6 +7,7 @@ export default defineConfig({
   build: {
     target: ['es2022', 'chrome120', 'firefox121', 'safari17.4'],
     chunkSizeWarningLimit: 750,
+    license: { fileName: 'third-party-licenses.txt' },
   },
   test: {
     include: ['src/**/*.test.ts'],

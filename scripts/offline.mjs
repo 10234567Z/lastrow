@@ -6,7 +6,7 @@ const output = resolve(process.argv[2] ?? 'dist')
 const files = (await readdir(output, { recursive: true, withFileTypes: true }))
   .filter(file => file.isFile())
   .map(file => join(file.parentPath, file.name).slice(output.length + 1).split(sep).join('/'))
-  .filter(path => /^(index\.html|icon\.svg|classroom\.svg|assets\/[\w.-]+\.(?:m?js|css|woff2?|ttf|svg)|pdf-assets\/[\w./-]+\.(?:bcmap|icc|js|pfb|ttf|wasm))$/.test(path))
+  .filter(path => /^(index\.html|icon\.svg|classroom\.svg|third-party-licenses\.txt|assets\/[\w.-]+\.(?:m?js|css|woff2?|ttf|svg)|pdf-assets\/[\w./-]+\.(?:bcmap|icc|js|pfb|ttf|wasm))$/.test(path))
   .sort()
 
 if (!files.includes('index.html') || !files.some(path => path.startsWith('assets/pdf.worker'))) {
