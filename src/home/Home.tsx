@@ -25,14 +25,18 @@ function Guide() {
 }
 
 function Walkthrough() {
-  const [failed, setFailed] = useState(false)
-  if (failed) return <><p>The recording couldn’t load. Here are the steps:</p><Guide /></>
+  const [format, setFormat] = useState<'mp4' | 'webm' | null>(() =>
+    document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') ? 'mp4' : 'webm',
+  )
+  if (!format) return <><p role="status">The recording couldn’t load. Here are the steps:</p><Guide /></>
   return (
     <video
-      aria-label="LastRow walkthrough with on-screen instructions" autoPlay controls playsInline muted={location.hash === '#watch'}
-      onError={() => setFailed(true)} src={`${import.meta.env.BASE_URL}walkthrough.mp4`}
+      aria-label="LastRow walkthrough with on-screen instructions" controls playsInline
+      autoPlay={location.hash !== '#watch'} preload="metadata"
+      onError={() => setFormat(format === 'mp4' ? 'webm' : null)}
+      src={`${import.meta.env.BASE_URL}walkthrough.${format}`}
     >
-      <track kind="descriptions" src={`${import.meta.env.BASE_URL}walkthrough.vtt`} srcLang="en" label="English" />
+      <track kind="captions" src={`${import.meta.env.BASE_URL}walkthrough.vtt`} srcLang="en" label="English" />
     </video>
   )
 }

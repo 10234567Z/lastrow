@@ -102,6 +102,7 @@
 .watch-modal { max-width: min(1000px, calc(100vw - 26px), calc((100dvh - 185px) * 1.78 + 56px)); min-width: min(350px, 94vw); }
 .watch-modal video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: #09251e; }
 .watch-modal .modal-actions { justify-content: space-between; }
+.watch-modal .guide-steps { margin-top: 18px; }
 .drop-screen {
   position: fixed; inset: 0; z-index: 40; padding: 24px;
   background: #f6ffeff2; backdrop-filter: blur(8px); pointer-events: none;
