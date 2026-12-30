@@ -72,6 +72,43 @@ const test = base.extend({
   },
 })
 
+test('plays the narrated walkthrough, loads captions and opens a real PDF from the dialog', async ({ page }) => {
+  await button(page, 'Watch demo').click()
+  const dialog = page.getByRole('dialog', { name: 'See LastRow in action' })
+  const video = dialog.locator('video')
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0)
+  const media = await video.evaluate((v: HTMLVideoElement) => {
+    v.pause()
+    v.textTracks[0].mode = 'showing'
+    return [v.videoWidth, v.videoHeight, v.muted, v.textTracks[0].kind]
+  })
+  expect(media).toEqual([1920, 1080, false, 'captions'])
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].cues?.length)).toBeGreaterThan(10)
+  await video.evaluate((v: HTMLVideoElement) => { v.currentTime = 35 })
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) =>
+    (v.textTracks[0].activeCues?.[0] as VTTCue)?.text)).toContain('decimal')
+  const picker = page.waitForEvent('filechooser')
+  await dialog.getByRole('button', { name: 'Open a PDF' }).click()
+  await (await picker).setFiles('docs/shortest-paths.pdf')
+  await button(page, /^Line 4\b/).click()
+  await expect(dialog).toHaveCount(0)
+  const guide = button(page, 'Preview close-up 1')
+  await expect(guide).toBeVisible()
+  const first = (await guide.boundingBox())!
+  await button(page, 'Next slide').click()
+  await expect(page.getByLabel('Slide number')).toHaveValue('2')
+  await expect.poll(async () => (await guide.boundingBox())?.x).toBeLessThan(first.x - first.width)
+})
+
+test('keeps the instructions available if the walkthrough cannot load', async ({ page }) => {
+  await page.route(/\/walkthrough\.(mp4|webm)$/, request => request.abort())
+  await button(page, 'Watch demo').click()
+  await expect(page.getByRole('dialog')).toContainText('The recording couldn’t load')
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(4)
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Open a PDF')).toBeVisible()
+})
+
 test('automatically targets the small label; removing and resetting restores it', async ({ page }) => {
   await open(page)
   const guide = button(page, 'Preview close-up 1')
