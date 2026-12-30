@@ -19,6 +19,7 @@ function selection(a: Point, b: Point): Rect {
 
 export function Draw({ page, aspect, add, cancel }: DrawProps) {
   const start = useRef<(Point & { id: number }) | null>(null)
+  const tap = useRef<Point | null>(null)
   const overlay = useRef<HTMLDivElement>(null)
   useEffect(() => { overlay.current?.focus({ preventScroll: true }) }, [])
   function at(center: Point, zoom: number) {
@@ -56,6 +57,7 @@ export function Draw({ page, aspect, add, cancel }: DrawProps) {
     <div ref={overlay} tabIndex={-1} className="draw-overlay" role="group" aria-label="Draw a close-up"
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return
+        tap.current = null
         event.currentTarget.setPointerCapture(event.pointerId)
         start.current = { ...point(event), id: event.pointerId }
       }}
@@ -70,10 +72,11 @@ export function Draw({ page, aspect, add, cancel }: DrawProps) {
         const box = selection(start.current, here)
         start.current = null
         if (Math.max(box.width / page.width, box.height / page.height) > .04) add(box)
+        else tap.current = here
       }}
-      // For a tap, keep the overlay mounted until the click. Otherwise the
-      // browser delivers it to the new guide and opens an unwanted preview.
-      onClick={event => add(at(point(event), 2.5))}
+      // Defer a tap so the click can't open the new guide. A rejected drag
+      // also generates a click; leave the overlay ready for another try.
+      onClick={() => { if (tap.current) add(at(tap.current, 2.5)) }}
       onPointerCancel={() => { start.current = null }}
     >
       <div className="drawing" style={relativeRect(frame.rect, page)} />

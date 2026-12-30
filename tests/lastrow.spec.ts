@@ -146,6 +146,23 @@ test('a hand-drawn image crop survives recalibration until reset', async ({ page
   await expect(guide).toHaveCount(0)
 })
 
+test('a rejected full-page drag lets the presenter retry without adding a stray close-up', async ({ page }) => {
+  await open(page)
+  await button(page, 'Next slide').click()
+  await expect(page.getByText(/No selectable text/)).toBeVisible()
+  await button(page, 'Draw close-up').click()
+  const overlay = page.getByRole('group', { name: 'Draw a close-up' })
+  const { x, y, width, height } = (await overlay.boundingBox())!
+  await page.mouse.move(x + 1, y + 1)
+  await page.mouse.down()
+  await page.mouse.move(x + width - 1, y + height - 1, { steps: 8 })
+  await page.mouse.up()
+  await expect(page.getByText('Choose a smaller area to zoom in.')).toBeVisible()
+  await expect(button(page, /Preview close-up/)).toHaveCount(0)
+  await overlay.click()
+  await expect(button(page, 'Preview close-up 1')).toBeVisible()
+})
+
 test('keyboard presentation traverses views and slides, finishes, restarts and exits', async ({ page }) => {
   await open(page)
   const status = page.getByRole('main', { name: 'Presentation' }).getByRole('status').filter({ hasText: /^Slide / })
