@@ -12,6 +12,8 @@
     "prebuild": "node scripts/pdf-assets.mjs",
     "build": "vite build",
     "postbuild": "node scripts/offline.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "measure": "node scripts/measure.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
