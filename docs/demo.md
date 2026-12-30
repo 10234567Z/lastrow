@@ -4,7 +4,7 @@
 
 ## Try it with a room
 
-[Open the exercise in LastRow](https://10234567z.github.io/lastrow/#lesson) on the screen the class will see. You can also choose **Try this lesson** under either video. LastRow reads the two-page PDF and calculates the views when you pick a line.
+[Open the exercise in LastRow](https://10234567z.github.io/lastrow/#lesson) on the screen the class will see. You can also choose **Try a lesson** on the home page or **Try this lesson** under either video. LastRow reads the two-page PDF and calculates the views when you pick a line.
 
 1. **Choose a reading size.** Ask: “What’s the smallest line you can read comfortably?” Click that line or press its number. To choose from the back, select **Pair phone** and scan the code on the shared screen. Read the letters on the big screen and tap the line number on the phone.
 2. **Press Present.** Ask: “Which route gets us from A to D faster? Is the trip from B to D fifteen minutes or one point five?” Give everyone a moment to decide.

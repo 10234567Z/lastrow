@@ -164,6 +164,25 @@ test('a fresh lesson link loads the exercise once, and Back returns to the file 
   expect(new URL(page.url()).hash).toBe('')
 })
 
+test('the home page offers the lesson without a file and lets a presenter cancel a slow download', async ({ page }) => {
+  let resume!: () => void
+  const paused = new Promise<void>(resolve => { resume = resolve })
+  const request = page.waitForRequest('**/shortest-paths.pdf')
+  await page.route('**/shortest-paths.pdf', async route => {
+    await paused
+    await route.continue()
+  }, { times: 1 })
+  await button(page, 'Try a lesson').click()
+  await request
+  await button(page, 'Cancel').click()
+  resume()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await button(page, 'Try a lesson').click()
+  await button(page, /^Line 4\b/).click()
+  await expect(page.getByText('shortest-paths.pdf')).toBeVisible()
+  await expect(button(page, 'Preview close-up 1')).toBeVisible()
+})
+
 test('an unavailable exercise still lets the presenter open a local PDF', async ({ page }) => {
   await page.route('**/shortest-paths.pdf', request => request.abort())
   await button(page, 'How it works').click()

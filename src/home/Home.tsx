@@ -9,12 +9,6 @@ import './home.css'
 
 export const lessonUrl = `${import.meta.env.BASE_URL}shortest-paths.pdf`
 
-const steps = [
-  { icon: FileText, title: 'Open your PDF', text: 'Use slides you already have.' },
-  { icon: Eye, title: 'Check the size', text: 'Pick a line the back row can read.' },
-  { icon: Presentation, title: 'Start presenting', text: 'Step through automatic close-ups.' },
-]
-
 function Guide() {
   return (
     <ol className="guide-steps">
@@ -101,6 +95,11 @@ export function Home({ onOpen, onLesson }: { onOpen: () => void; onLesson: () =>
     closeDialog()
     onLesson()
   }
+  const steps = [
+    { icon: FileText, title: 'Open your PDF', text: <>No slides handy? <button type="button" onClick={onLesson}>Try a lesson</button></> },
+    { icon: Eye, title: 'Check the size', text: 'Pick a line the back row can read.' },
+    { icon: Presentation, title: 'Start presenting', text: 'Step through automatic close-ups.' },
+  ]
   return (
     <div className="home">
       <header className="home-header">
