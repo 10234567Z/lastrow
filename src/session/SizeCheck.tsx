@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Maximize, Minimize, RefreshCw } from 'lucide-react'
 import { type PhoneControl, PhoneButton } from '../remote/Phone'
-import { useKeypress } from '../ui/Shared'
+import { useFullscreen, useKeypress } from '../ui/Shared'
 import type { Size } from '../engine/types'
 import { defaultRow, planOptions, rows } from './model'
 import './size-check.css'
@@ -21,29 +21,38 @@ interface Props {
   phone: PhoneControl
   choose: (index: number) => void
   back: () => void
+  notify: (message: string) => void
 }
 
-export function SizeCheck({ choice, size, phone, choose, back }: Props) {
+export function SizeCheck({ choice, size, phone, choose, back, notify }: Props) {
   const [lines, setLines] = useState(chart)
+  const { fullscreen, toggleFullscreen } = useFullscreen(notify)
   useKeypress((key, event) => {
     if (event.repeat) return
     if (/^[1-6]$/.test(key)) choose(Number(key) - 1)
+    if (key.toLowerCase() === 'f' && document.fullscreenEnabled) void toggleFullscreen()
     if (key === 'Escape') back()
   })
   return (
     <div className="size-check">
       <header className="size-nav">
         <button type="button" className="btn" onClick={back}><ArrowLeft size={19} />Back</button>
-        <PhoneButton phone={phone} />
+        <div>
+          {document.fullscreenEnabled && <button type="button" className="btn" title="Toggle full screen (F)"
+            aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} onClick={() => void toggleFullscreen()}>
+            {fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+            <span className="desktop-only">{fullscreen ? 'Exit full screen' : 'Full screen'}</span>
+          </button>}
+          <PhoneButton phone={phone} />
+        </div>
       </header>
       <main>
         <h1>What can the back row read?</h1>
         <p>Pick the smallest line that’s comfortable to read from the back of the room.</p>
         <div className="chart" aria-label="Choose a reading size">
           {lines.map((line, index) => (
-            <button type="button" key={index} onClick={() => choose(index)} className="chart-line"
-              aria-pressed={choice === index} aria-label={`Line ${index + 1} ${line}`}>
-              <span className="row-number">{index + 1}</span>
+            <button type="button" key={index} onClick={() => choose(index)} className="chart-line" aria-pressed={choice === index}>
+              <span className="row-number"><span className="sr-only">Line </span>{index + 1}</span>
               <span className="optotypes" style={{ fontSize: size.height * planOptions(size, index).target }}>{line}</span>
               {choice === index ? <Check size={21} /> : <ArrowRight size={20} />}
             </button>

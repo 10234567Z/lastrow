@@ -59,6 +59,36 @@ export function useViewport() {
   return size
 }
 
+export function useFullscreen(notify: (message: string) => void, leaveOnEsc?: () => void) {
+  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement))
+  const stay = useRef(false)
+  useEffect(() => {
+    function changed() {
+      const next = Boolean(document.fullscreenElement)
+      setFullscreen(next)
+      // Some browsers consume Escape themselves when leaving full screen.
+      // Keep the presenter open only when the user explicitly toggled F.
+      if (!next && !stay.current && !document.querySelector('dialog[open]')) leaveOnEsc?.()
+      stay.current = false
+    }
+    setFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', changed)
+    return () => document.removeEventListener('fullscreenchange', changed)
+  }, [leaveOnEsc])
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        stay.current = true
+        await document.exitFullscreen()
+      } else await document.documentElement.requestFullscreen()
+    } catch {
+      stay.current = false
+      notify('Full screen is unavailable. You can keep using this tab.')
+    }
+  }
+  return { fullscreen, toggleFullscreen }
+}
+
 export function useKeypress(handler: (key: string, event: KeyboardEvent) => void) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {

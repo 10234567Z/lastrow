@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { Rect, Size } from '../engine/types'
 import { frameFromRect } from '../engine/framing'
 import { useKeypress } from '../ui/Shared'
@@ -19,6 +19,8 @@ function selection(a: Point, b: Point): Rect {
 
 export function Draw({ page, aspect, add, cancel }: DrawProps) {
   const start = useRef<(Point & { id: number }) | null>(null)
+  const overlay = useRef<HTMLDivElement>(null)
+  useEffect(() => { overlay.current?.focus({ preventScroll: true }) }, [])
   function at(center: Point, zoom: number) {
     const height = Math.max(page.height, page.width / aspect) / zoom
     const w = Math.min(page.width, height * aspect)
@@ -31,7 +33,7 @@ export function Draw({ page, aspect, add, cancel }: DrawProps) {
   }
   const [draft, setDraft] = useState(() => at({ x: page.width / 2, y: page.height / 2 }, 2.5))
   const frame = frameFromRect(page, draft, aspect)
-  function point(event: PointerEvent<HTMLDivElement>) {
+  function point(event: MouseEvent<HTMLDivElement>) {
     const bounds = event.currentTarget.getBoundingClientRect()
     const ratio = (v: number) => Math.min(1, Math.max(0, v))
     return {
@@ -51,7 +53,7 @@ export function Draw({ page, aspect, add, cancel }: DrawProps) {
     setDraft(at({ x: x + width * (.5 + dx), y: y + height * (.5 + dy) }, Math.min(16, Math.max(1.1, frame.zoom * dz))))
   })
   return (
-    <div className="draw-overlay" role="group" aria-label="Draw a close-up"
+    <div ref={overlay} tabIndex={-1} className="draw-overlay" role="group" aria-label="Draw a close-up"
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -67,8 +69,11 @@ export function Draw({ page, aspect, add, cancel }: DrawProps) {
         const here = point(event)
         const box = selection(start.current, here)
         start.current = null
-        add(Math.max(box.width / page.width, box.height / page.height) > .04 ? box : at(here, 2.5))
+        if (Math.max(box.width / page.width, box.height / page.height) > .04) add(box)
       }}
+      // For a tap, keep the overlay mounted until the click. Otherwise the
+      // browser delivers it to the new guide and opens an unwanted preview.
+      onClick={event => add(at(point(event), 2.5))}
       onPointerCancel={() => { start.current = null }}
     >
       <div className="drawing" style={relativeRect(frame.rect, page)} />

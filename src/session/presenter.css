@@ -3,7 +3,7 @@
 .presenter .paper { background: #fff; }
 .presenter-hud { position: absolute; z-index: 1; transition: opacity .24s; }
 .presenter.quiet:not(:has(:focus-visible)) { cursor: none; }
-.presenter.quiet .presenter-hud:not(:hover, :focus-within) { opacity: 0; pointer-events: none; }
+.presenter.quiet .presenter-hud:not(:hover, :focus-visible, :has(:focus-visible)) { opacity: 0; pointer-events: none; }
 .presentation-controls {
   bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; padding: 6px; gap: 2px;

@@ -8,6 +8,7 @@
 }
 .review-header .brand { font-size: 25px; }
 .review-header .brand img { width: 34px; height: 34px; }
+.close-document { width: 29px; height: 29px; min-height: 29px; margin-left: -14px; color: var(--muted); border-radius: 8px; }
 .doc-title {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   border-left: 1px solid var(--rule); font-size: 15px; color: var(--muted); font-weight: 530; padding: 3px 0 3px 22px;
@@ -115,6 +116,7 @@ kbd { display: inline-block; background: white; color: var(--forest); font: 650 
   .sidebar-dismiss { display: block; position: fixed; inset: 0; background: #102c2499; z-index: 20; }
   .review-header { gap: 14px; padding: 12px 15px; }
   .doc-title { padding-left: 14px; }
+  .close-document { margin-left: -9px; }
   .closeups-pane { width: 245px; padding: 16px 13px; }
   .review-actions { gap: 6px; }
   .review-actions .btn { padding-inline: 13px; }
@@ -126,7 +128,7 @@ kbd { display: inline-block; background: white; color: var(--forest); font: 650 
   .doc-title { border-left: 0; padding-left: 0; }
   .shortcut-key { display: none; }
 }
-@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+@media (max-width: 1059px) and (orientation: portrait), (max-width: 540px) {
   .review-body { display: block; overflow-y: auto; }
   .slide-nav { margin: 0 8px; min-height: 52px; }
   .slide-stage { flex: none; height: min(40dvh, 78vw); margin: 0 12px; }
@@ -146,6 +148,7 @@ kbd { display: inline-block; background: white; color: var(--forest); font: 650 
   .review-header { padding: 9px 12px; gap: 8px; }
   .review-header .brand img { width: 32px; height: 32px; }
   .doc-title { font-size: 13px; }
+  .close-document { margin-left: -6px; }
   .review-actions .btn { padding-inline: 10px; min-height: 39px; }
   .slide-nav .btn.tool { padding: 0 8px; gap: 6px; font-size: 13px; }
 }

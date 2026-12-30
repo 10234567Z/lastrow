@@ -156,10 +156,12 @@ export function Review(props: ReviewProps) {
 
   return (
     <div className="review">
-      <h1 className="sr-only">Review slides and close-ups</h1>
       <header className="review-header">
         <Brand onClick={onClose} />
         <span className="doc-title" title={filename}>{filename}</span>
+        <button type="button" className="icon-button close-document" onClick={onClose} aria-label="Close PDF" title="Close PDF">
+          <X size={17} />
+        </button>
         <div className="review-actions">
           <PhoneButton phone={phone} />
           <button type="button" className="btn outline" onClick={onSave} title="Save PDF" aria-label="Save PDF">
@@ -181,6 +183,7 @@ export function Review(props: ReviewProps) {
           </aside>
         </>}
         <main className="workspace">
+          <h1 className="sr-only">Review slides and close-ups</h1>
           <div className="slide-nav">
             {!sidebar && <button type="button" className="icon-button" onClick={() => setSidebar(true)} title="Show slide list" aria-label="Show slide list">
               <GalleryVerticalEnd size={19} />

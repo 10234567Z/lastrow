@@ -3,7 +3,7 @@ import {
   ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Keyboard, Maximize, Minimize, RotateCcw, Scan, X,
 } from 'lucide-react'
 import type { SlideDeck } from '../engine/pdf'
-import { useKeypress } from '../ui/Shared'
+import { useFullscreen, useKeypress } from '../ui/Shared'
 import { PhoneButton, type PhoneControl } from '../remote/Phone'
 import { relativeRect } from './model'
 import { Shortcuts } from './Review'
@@ -27,7 +27,7 @@ interface Props {
 export function Presenter({ active, deck, number, pending, ended, phone, showPage, move, exit, notify }: Props) {
   const [visible, setVisible] = useState(true)
   const [help, setHelp] = useState(false)
-  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement))
+  const { fullscreen, toggleFullscreen } = useFullscreen(notify, exit)
   const timer = useRef<number | undefined>(undefined)
   const pointer = useRef<{ x: number; y: number } | null>(null)
   const view = active?.view ?? 0
@@ -43,17 +43,6 @@ export function Presenter({ active, deck, number, pending, ended, phone, showPag
     reveal()
     return () => clearTimeout(timer.current)
   }, [number, view, ended])
-  useEffect(() => {
-    const changed = () => setFullscreen(Boolean(document.fullscreenElement))
-    document.addEventListener('fullscreenchange', changed)
-    return () => document.removeEventListener('fullscreenchange', changed)
-  }, [])
-  async function toggleFullscreen() {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
-    } catch { notify('Full screen is unavailable. Presenting in this tab.') }
-  }
   useKeypress((key, event) => {
     if (key === 'Escape') { exit(); return }
     if (key === '?' || key === 'h') { setHelp(true); return }

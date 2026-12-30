@@ -93,6 +93,7 @@ export default function Session({ deck, filename, onClose }: SessionProps) {
   }
   function start(fullscreen: boolean) {
     if (!active) return
+    setNotice('')
     // Browsers only allow fullscreen following a gesture on this device.
     if (fullscreen && document.fullscreenEnabled && !document.fullscreenElement) {
       void document.documentElement.requestFullscreen().catch(() => {
@@ -126,7 +127,11 @@ export default function Session({ deck, filename, onClose }: SessionProps) {
   }
   function leave() {
     if (edits.size) setModal('close')
-    else onClose()
+    else closeDocument()
+  }
+  function closeDocument() {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    onClose()
   }
   const pending = failed
     ? <div className="page-error" role="alert">Couldn’t read slide {cursor.page}. <button type="button" className="btn outline" onClick={retry}>Try again</button></div>
@@ -134,7 +139,7 @@ export default function Session({ deck, filename, onClose }: SessionProps) {
   return (
     <>
       {screen === 'calibrate' ? <SizeCheck
-        size={size} choice={choice} phone={phone.control} choose={choose}
+        size={size} choice={choice} phone={phone.control} choose={choose} notify={setNotice}
         back={() => choice === null ? leave() : setScreen('review')}
       /> : screen === 'review' ? <Review
         deck={deck} filename={filename} phone={phone.control} onClose={leave} onSave={() => setModal('export')}
@@ -154,7 +159,7 @@ export default function Session({ deck, filename, onClose }: SessionProps) {
         <p>Your custom close-ups will be discarded. Save a presentation PDF first to keep a copy.</p>
         <div className="modal-actions">
           <button type="button" className="btn outline" onClick={() => setModal(null)}>Keep editing</button>
-          <button type="button" className="btn danger" onClick={onClose}>Close PDF</button>
+          <button type="button" className="btn danger" onClick={closeDocument}>Close PDF</button>
         </div>
       </Modal>}
       {notice && <div role="status" className="toast" key={notice}>{notice}</div>}

@@ -1,5 +1,6 @@
 .size-check { min-height: 100dvh; display: flex; flex-direction: column; }
 .size-nav { display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(15px, 3vw, 56px) 0; }
+.size-nav > div { display: flex; align-items: center; gap: 4px; }
 .size-check main {
   width: min(86vw, 940px); margin: auto;
   padding: clamp(12px, 2vh, 30px) 0 clamp(24px, 4.7vh, 72px);
@@ -23,8 +24,8 @@
 .chart-line[aria-pressed=true], .chart-line:focus-visible { background: #edf6e5; }
 .chart-line > svg { justify-self: end; color: #739082; }
 .row-number {
-  display: grid; place-items: center; border-radius: 9px; height: 32px; width: 32px;
-  font-size: 17px; font-weight: 660; background: #f0f3ef; color: #375346;
+  display: grid; place-items: center; border-radius: 9px; height: clamp(32px, 4.2vh, 54px); aspect-ratio: 1;
+  font-size: clamp(18px, 2.55vh, 32px); font-weight: 660; background: #f0f3ef; color: #375346;
 }
 .optotypes {
   letter-spacing: .32em; padding-left: .32em;
@@ -45,7 +46,7 @@
   .optotypes { letter-spacing: .19em; padding-left: .19em; }
   .size-actions .btn { font-size: 13px; padding: 0 8px; }
 }
-@media (max-height: 680px) and (min-width: 800px) {
+@media (max-height: 680px) {
   .size-check main { padding: 4px 0; }
   .size-nav { padding-top: 5px; }
   .size-check h1 { font-size: 30px; }
@@ -53,4 +54,18 @@
   .chart { margin-top: 13px; }
   .chart-line { min-height: 41px; padding-block: 5px; }
   .size-actions { margin-top: 4px; }
+}
+@media (max-height: 515px) and (orientation: landscape) {
+  .size-check { flex-direction: row; align-items: start; }
+  .size-check main { width: 76vw; margin: auto; padding: 7px 0; }
+  .size-check h1 { font-size: clamp(18px, 5vh, 24px); }
+  .size-check main p { font-size: 13px; max-width: none; margin-top: 2px; }
+  .size-nav { flex-direction: column; align-items: start; padding: 7px 0 0 4px; }
+  .size-nav > div { flex-direction: column; align-items: start; }
+  .size-nav .desktop-only { display: none; }
+  .chart { margin-top: 5px; border-radius: 13px; }
+  .chart-line { min-height: max(30px, 10.4dvh); padding-block: 2px; }
+  .row-number { width: 22px; height: 22px; font-size: 13px; border-radius: 6px; }
+  .size-actions { margin-top: 0; }
+  .size-actions .btn { min-height: 33px; }
 }
