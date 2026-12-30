@@ -2,23 +2,25 @@
 
 **Let the last row decide.** Open a lecture PDF, ask someone at the back what they can read, and present with close-ups of the small print.
 
-[Open LastRow](https://10234567z.github.io/lastrow/) · [Watch the demo (2:24)](https://10234567z.github.io/lastrow/#demo) · [Quick tour (0:52)](https://10234567z.github.io/lastrow/#watch) · [Try the lesson](https://10234567z.github.io/lastrow/#lesson)
+[Open LastRow](https://10234567z.github.io/lastrow/) · [Watch the demo (2:53)](https://10234567z.github.io/lastrow/#demo) · [Quick tour (0:58)](https://10234567z.github.io/lastrow/#watch) · [Try the lesson](https://10234567z.github.io/lastrow/#lesson)
 
 ## Is that 15 or 1.5 minutes?
 
 One decimal point changes the fastest route from A to D. Try it on a projector:
 
 1. **Open a PDF.** Use your own slides or [open the two-page lesson in LastRow](https://10234567z.github.io/lastrow/#lesson). You can also [download the PDF](docs/shortest-paths.pdf).
-2. **Choose a line.** Ask someone at the back to read the chart on the shared screen. Pick the smallest comfortable line. The recording uses line 4 on a 16:9 display.
-3. **Present.** On line 4, press **→** to move from the whole slide to the graph. Press **↓** for slide two. The graph moves to the left and the close-up follows it.
+2. **Choose a line from the back.** Click **Pair phone** and scan the QR code. Read the chart on the projector. Tap the number of the smallest line you can read comfortably. You can also press that number on the laptop.
+3. **Present.** In the recording, line 4 gives one close-up per slide. Tap **Present**, then **Next** to see the decimal. Tap **Next** for slide two. The graph has moved left. Tap **Next** again and the close-up follows it.
 
 | Full slide | Next view |
 | --- | --- |
 | ![A route problem with small travel times on the right](docs/screenshots/04-full-slide.png) | ![The same graph enlarged, with 1.5 minutes between B and D](docs/screenshots/05-close-up.png) |
 
-If the numbers already meet the chosen size, LastRow can skip the close-up. Use **Draw close-up** to emphasize the graph anyway. For a [live classroom walkthrough](docs/demo.md), check the boxes on both slides before you start.
+Try **Reading size** on the same first slide at 16:9. Line 3 gives two close-ups: the graph and the instructions. Line 4 gives just the graph. On line 5, the text already meets the target, so the full slide stands alone. The number of views can change with the display. [Try it with a class](docs/demo.md).
 
-**←** goes back, **O** shows the full slide, **Esc** returns to review and **?** lists shortcuts. You can also swipe or pair a phone.
+![The same slide with two extra views on line 3, one on line 4 and none on line 5](docs/screenshots/reading-sizes.webp)
+
+On the laptop, **→** advances one view, **←** goes back and **↓** jumps to the next slide. **O** shows the full slide, **Esc** returns to review and **?** lists shortcuts.
 
 [Print the one-page guide](https://10234567z.github.io/lastrow/classroom-guide.pdf) for the questions, answers and a QR code that opens the lesson. To use an ordinary PDF viewer, [download the four-page presentation](https://10234567z.github.io/lastrow/shortest-paths-presented.pdf) saved in the demo.
 
@@ -26,7 +28,7 @@ If the numbers already meet the chosen size, LastRow can skip the close-up. Use 
 
 - **Review the boxes.** Preview each one, change the reading size, or draw your own. **Show small text** marks what still falls below the target. Scans and text embedded in pictures need manual boxes.
 - **Use the classroom display.** For the closest match, go full screen before choosing a line. Presenting keeps the reviewed sequence even if you resize the window. Return to review to recalculate automatic views for a different screen.
-- **Use a phone.** Select **Pair phone** and scan the QR code. The first phone to join can choose the line and control the slides. Use the same Wi-Fi with internet access. If the network blocks direct connections, use the keyboard or the on-screen controls.
+- **Pair a phone.** Use the same Wi-Fi with internet access. The first phone to scan and connect can choose the line and control the slides. If the network blocks direct connections, use the keyboard or the on-screen controls.
 - **Prepare for no Wi-Fi.** Choose **Use offline → Download app** while online. After **Ready offline**, reopen the same address in the same browser. Bring your PDF separately.
 - **Take a copy.** **Save PDF** puts each full slide before its close-ups. The copy is image-based; keep the original for selectable text and links.
 
