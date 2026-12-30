@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { Brand, dialogFocus, Modal } from '../ui/Shared'
 import { Offline } from '../offline/Offline'
+import { recoverWebMSeeks } from './seek'
 import classroom from '/classroom.svg'
 import './home.css'
 
@@ -40,6 +41,9 @@ function Walkthrough({ recording, autoPlay }: { recording: Recording; autoPlay: 
   const [format, setFormat] = useState<'mp4' | 'webm' | null>(() =>
     document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') ? 'mp4' : 'webm',
   )
+  useEffect(() => {
+    if (format === 'webm' && !preview && player.current) return recoverWebMSeeks(player.current)
+  }, [format, preview])
   const { name, label, duration } = recordings[recording]
   if (!format) return <><p role="status">The recording couldn’t load. Here are the steps:</p><Guide /></>
   return (

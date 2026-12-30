@@ -265,6 +265,27 @@ test('a late MP4 failure switches to WebM without a second press of Play', async
   await checkRecording(player, 173, [[20.5, 'Pair phone']])
 })
 
+test('a stalled WebM seek restores the paused frame, speed and captions', async ({ page }) => {
+  await page.route(url => url.pathname.endsWith('/demo.mp4'), route => route.abort())
+  await page.goto('./#demo')
+  const player = page.locator('video')
+  await expect(player).toHaveAttribute('src', /\/demo\.webm\?v=\d+$/)
+  await button(page, 'Play · 2:53').click()
+  await checkRecording(player, 173, [[58.95, 'decimal']])
+  await expect(player).toHaveJSProperty('seeking', false)
+  await player.evaluate((v: HTMLVideoElement) => {
+    v.playbackRate = 1.5
+    // Reproduce WebKit's stuck seeking flag. Use the real player for the reload.
+    Object.defineProperty(v, 'seeking', { configurable: true, value: true })
+    v.addEventListener('emptied', () => Reflect.deleteProperty(v, 'seeking'), { once: true })
+    v.dispatchEvent(new Event('seeking'))
+  })
+  await expect.poll(() => player.evaluate((v: HTMLVideoElement) => [
+    v.seeking, v.paused, Math.round(v.currentTime * 100), v.playbackRate,
+    (v.textTracks[0].activeCues?.[0] as VTTCue)?.text,
+  ]), { timeout: 16_000 }).toEqual([false, true, 5895, 1.5, expect.stringContaining('decimal')])
+})
+
 test('keeps the instructions available if the walkthrough cannot load', async ({ page }) => {
   await page.route(url => /\/walkthrough\.(mp4|webm)$/.test(url.pathname), route => route.abort())
   await button(page, 'Watch demo').click()
