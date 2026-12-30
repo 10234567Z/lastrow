@@ -3,6 +3,7 @@ import {
   ArrowUpRight, BookOpen, Eye, FileText, LockKeyhole, Play, Presentation, Upload,
 } from 'lucide-react'
 import { Brand, Modal } from '../ui/Shared'
+import { Offline } from '../offline/Offline'
 import classroom from '/classroom.svg'
 import './home.css'
 
@@ -28,7 +29,7 @@ function Walkthrough() {
   if (failed) return <><p>The recording couldn’t load. Here are the steps:</p><Guide /></>
   return (
     <video
-      aria-label="LastRow walkthrough with on-screen instructions" autoPlay controls playsInline muted
+      aria-label="LastRow walkthrough with on-screen instructions" autoPlay controls playsInline muted={location.hash === '#watch'}
       onError={() => setFailed(true)} src={`${import.meta.env.BASE_URL}walkthrough.mp4`}
     >
       <track kind="descriptions" src={`${import.meta.env.BASE_URL}walkthrough.vtt`} srcLang="en" label="English" />
@@ -88,6 +89,7 @@ export function Home({ onOpen }: { onOpen: () => void }) {
         </ol>
       </main>
       <footer className="home-footer">
+        <Offline />
         <a href="https://github.com/10234567Z/lastrow" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a>
         <button type="button" onClick={() => setDialog('privacy')}>Privacy</button>
       </footer>

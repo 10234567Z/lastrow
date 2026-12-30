@@ -11,9 +11,11 @@
     "dev": "vite",
     "prebuild": "node scripts/pdf-assets.mjs",
     "build": "vite build",
+    "postbuild": "node scripts/offline.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "pretest:e2e": "node scripts/pdf-assets.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
