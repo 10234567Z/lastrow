@@ -1,0 +1,56 @@
+.size-check { min-height: 100dvh; display: flex; flex-direction: column; }
+.size-nav { display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(15px, 3vw, 56px) 0; }
+.size-check main {
+  width: min(86vw, 940px); margin: auto;
+  padding: clamp(12px, 2vh, 30px) 0 clamp(24px, 4.7vh, 72px);
+  text-align: center;
+}
+.size-check h1 { font: 740 clamp(32px, 3.6vw, 54px)/1.08 var(--display); letter-spacing: -.045em; text-wrap: balance; }
+.size-check p { color: var(--muted); margin: 11px auto 0; font-size: clamp(16px, 1.4vw, 20px); text-wrap: balance; }
+.chart {
+  background: white; box-shadow: var(--shadow); border: 1px solid #d6dfd5; border-radius: 22px;
+  width: min(100%, max(680px, 75vh)); margin: clamp(20px, 3.4vh, 48px) auto 0; overflow: clip;
+}
+.chart-line {
+  width: 100%;
+  padding: clamp(6px, 1.15dvh, 18px) clamp(15px, 2vw, 40px);
+  display: grid; grid-template-columns: 38px 1fr 38px; align-items: center;
+  background: white; color: #11271f; min-height: clamp(52px, 6.5dvh, 110px);
+  transition: background .15s;
+}
+.chart-line + .chart-line { border-top: 1px solid #e3e9df; }
+.chart-line:focus-visible { outline-offset: -4px; }
+.chart-line[aria-pressed=true], .chart-line:focus-visible { background: #edf6e5; }
+.chart-line > svg { justify-self: end; color: #739082; }
+.row-number {
+  display: grid; place-items: center; border-radius: 9px; height: 32px; width: 32px;
+  font-size: 17px; font-weight: 660; background: #f0f3ef; color: #375346;
+}
+.optotypes {
+  letter-spacing: .32em; padding-left: .32em;
+  font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums;
+}
+.size-actions { display: flex; justify-content: space-between; color: var(--green); width: min(100%, max(680px, 75vh)); margin: 12px auto 0; }
+.size-actions .btn { color: var(--green); }
+@media (hover:hover) {
+  .chart-line:hover { background: #edf6e5; }
+  .chart-line:hover .row-number { background: var(--forest); color: #fff; }
+}
+@media (max-width: 640px) {
+  .size-check main { width: 91vw; }
+  .size-nav { padding: 12px 10px 0; }
+  .size-check p { max-width: 350px; }
+  .chart-line { min-height: max(54px, 7.4dvh); grid-template-columns: 28px 1fr 28px; padding-inline: 12px; }
+  .row-number { width: 27px; height: 27px; font-size: 15px; }
+  .optotypes { letter-spacing: .19em; padding-left: .19em; }
+  .size-actions .btn { font-size: 13px; padding: 0 8px; }
+}
+@media (max-height: 680px) and (min-width: 800px) {
+  .size-check main { padding: 4px 0; }
+  .size-nav { padding-top: 5px; }
+  .size-check h1 { font-size: 30px; }
+  .size-check p { font-size: 16px; margin-top: 5px; }
+  .chart { margin-top: 13px; }
+  .chart-line { min-height: 41px; padding-block: 5px; }
+  .size-actions { margin-top: 4px; }
+}

@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Keyboard, Maximize, Minimize, RotateCcw, Scan, X,
+} from 'lucide-react'
+import type { SlideDeck } from '../engine/pdf'
+import { useKeypress } from '../ui/Shared'
+import { PhoneButton, type PhoneControl } from '../remote/Phone'
+import { relativeRect } from './model'
+import { Shortcuts } from './Review'
+import type { ActiveSlide } from './Session'
+import { Slide, Thumbnail } from './Slide'
+import './presenter.css'
+
+interface Props {
+  active?: ActiveSlide
+  deck: SlideDeck
+  pending: ReactNode
+  number: number
+  ended: boolean
+  phone: PhoneControl
+  showPage: (page: number, view?: number) => void
+  move: (direction: 1 | -1) => void
+  exit: () => void
+  notify: (message: string) => void
+}
+
+export function Presenter({ active, deck, number, pending, ended, phone, showPage, move, exit, notify }: Props) {
+  const [visible, setVisible] = useState(true)
+  const [help, setHelp] = useState(false)
+  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement))
+  const timer = useRef<number | undefined>(undefined)
+  const pointer = useRef<{ x: number; y: number } | null>(null)
+  const view = active?.view ?? 0
+  const frame = active?.plan.frames[view - 1]
+  const last = number === deck.pageCount && view === active?.plan.frames.length
+
+  function reveal() {
+    clearTimeout(timer.current)
+    setVisible(true)
+    timer.current = window.setTimeout(() => setVisible(false), 2600)
+  }
+  useEffect(() => {
+    reveal()
+    return () => clearTimeout(timer.current)
+  }, [number, view, ended])
+  useEffect(() => {
+    const changed = () => setFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', changed)
+    return () => document.removeEventListener('fullscreenchange', changed)
+  }, [])
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch { notify('Full screen is unavailable. Presenting in this tab.') }
+  }
+  useKeypress((key, event) => {
+    if (key === 'Escape') { exit(); return }
+    if (key === '?' || key === 'h') { setHelp(true); return }
+    if (key === 'f' || key === 'F') { void toggleFullscreen(); return }
+    if (event.repeat && (key === ' ' || key === 'Enter')) return
+    switch (key) {
+      case 'ArrowRight':
+      case ' ':
+      case 'PageDown':
+      case 'Enter': event.preventDefault(); move(1); break
+      case 'ArrowLeft': case 'PageUp': case 'Backspace': event.preventDefault(); move(-1); break
+      case 'ArrowDown': event.preventDefault(); showPage(number + 1); break
+      case 'ArrowUp': event.preventDefault(); showPage(number - 1); break
+      case 'Home': showPage(1); break
+      case 'End': showPage(deck.pageCount, -1); break
+      case 'o': case 'O': showPage(number); break
+    }
+  })
+  if (ended) return (
+    <main className="presenter presentation-end">
+      <h1>That’s the last slide.</h1>
+      <div>
+        <button type="button" className="btn outline" onClick={() => move(-1)}><ArrowLeft size={18} />Back</button>
+        <button type="button" className="btn outline" onClick={() => showPage(1)}><RotateCcw size={17} />Start over</button>
+        <button type="button" className="btn light" onClick={exit}>Exit presentation</button>
+      </div>
+    </main>
+  )
+  const description = `Slide ${number} of ${deck.pageCount}` +
+    (frame ? `, close-up ${view} of ${active?.plan.frames.length}` : ', full slide')
+  return (
+    <main className={`presenter${visible ? '' : ' quiet'}`} aria-label="Presentation"
+      onPointerMove={e => { if (e.pointerType !== 'touch') reveal() }}>
+      <div className="presentation-area"
+        onPointerDown={event => {
+          if (event.isPrimary && event.button === 0 && !(event.target as Element).closest('button')) {
+            pointer.current = { x: event.clientX, y: event.clientY }
+          }
+        }}
+        onPointerCancel={() => { pointer.current = null }}
+        onPointerUp={event => {
+          if (!pointer.current || !event.isPrimary) return
+          const dx = event.clientX - pointer.current.x
+          const dy = event.clientY - pointer.current.y
+          pointer.current = null
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? -1 : 1)
+          else if (Math.hypot(dx, dy) < 12) {
+            if (event.pointerType === 'touch' && !visible) reveal()
+            else if (event.clientX < window.innerWidth * .18) move(-1)
+            else move(1)
+          }
+        }}>
+        {active ? <Slide page={active.page} deck={deck} rect={frame?.rect} /> : pending}
+      </div>
+      <span className="sr-only" role="status">{description}</span>
+      {active && frame && <button type="button" className="locator presenter-hud" onClick={() => showPage(number)}
+        title="Back to full slide" aria-label="Back to full slide"
+        style={{ aspectRatio: `${active.page.width} / ${active.page.height}`, width: `min(13vw, ${16 * active.page.width / active.page.height}vh)` }}>
+        <Thumbnail deck={deck} number={number} />
+        <span className="locator-border" style={relativeRect(frame.rect, active.page)} />
+      </button>}
+      <nav className="presentation-controls presenter-hud" aria-label="Presentation controls" onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={reveal}>
+        <button type="button" className="icon-button" aria-label="Previous view" title="Previous view (←)" onClick={() => move(-1)}
+          disabled={number === 1 && view === 0}><ChevronLeft /></button>
+        <div className="view-count">
+          <b>{number} / {deck.pageCount}</b>
+          {active && active.plan.frames.length > 0 && <small>{frame ? `Zoom ${view}/${active.plan.frames.length}` : 'Full slide'}</small>}
+        </div>
+        <button type="button" className="icon-button" aria-label="Next view" title={last ? 'Finish' : 'Next view (→)'} onClick={() => move(1)}>
+          {last ? <ArrowRight size={20} /> : <ChevronRight />}
+        </button>
+        <i />
+        {frame && <button type="button" className="icon-button" title="Full slide (O)" aria-label="Full slide" onClick={() => showPage(number)}><Scan size={19} /></button>}
+        <PhoneButton phone={phone} />
+        {document.fullscreenEnabled && <button type="button" className="icon-button" title="Toggle full screen (F)" aria-label="Toggle full screen" onClick={() => void toggleFullscreen()}>
+          {fullscreen ? <Minimize size={19} /> : <Maximize size={19} />}
+        </button>}
+        <button type="button" className="icon-button help-key" title="Shortcuts (?)" aria-label="Keyboard shortcuts" onClick={() => setHelp(true)}><Keyboard size={20} /></button>
+        <i />
+        <button type="button" className="btn end-key" onClick={exit} aria-label="Exit presentation" title="Exit presentation (Esc)">
+          <X size={18} /><span className="desktop-only">Exit</span>
+        </button>
+      </nav>
+      {help && <Shortcuts close={() => setHelp(false)} />}
+    </main>
+  )
+}
