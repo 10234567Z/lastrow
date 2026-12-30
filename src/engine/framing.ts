@@ -5,6 +5,11 @@ const MAX_ZOOM = 6
 const right = (r: Rect) => r.x + r.width
 const bottom = (r: Rect) => r.y + r.height
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max))
+const isLabel = (r: TextRun) => r.width <= 3 * r.size
+
+function inset(outer: Rect, r: Rect) {
+  return Math.min(r.x - outer.x, r.y - outer.y, right(outer) - right(r), bottom(outer) - bottom(r))
+}
 
 // Page units per display height, including any letterboxing.
 const span = (r: Size, aspect: number) => Math.max(r.height, r.width / aspect)
@@ -109,10 +114,26 @@ function candidates(page: Size, { aspect, target }: PlanOptions, todo: TextRun[]
     const max = em / target
     const box = bounds(group)
     if (span(box, aspect) > max + EPS) return
+    const labels = group.length >= 3 && group.every(isLabel)
     function padded(b: Rect) {
-      const height = span({ width: b.width + 3 * em, height: b.height + 3 * em }, aspect)
-      add(windowAt(page, b.x + b.width / 2, b.y + b.height / 2,
-        Math.min(max, Math.max(height, 13 * em, overview / MAX_ZOOM)), aspect))
+      const paddedWidth = b.width + 3 * em, paddedHeight = b.height + 3 * em
+      const ideal = Math.max(paddedWidth / aspect, paddedHeight)
+      const h = Math.min(max, Math.max(ideal, 13 * em, overview / MAX_ZOOM))
+      const full = windowAt(page, b.x + b.width / 2, b.y + b.height / 2, h, aspect)
+      add(full)
+      // A wide or tall display can pull unrelated sentence fragments into a
+      // diagram. Also score a padded box around the labels at the same zoom.
+      if (!labels || Math.min(b.width, b.height) <= 4 * em) return
+      const width = Math.min(full.width, Math.max(paddedWidth, full.width / 2))
+      const height = Math.min(full.height, Math.max(paddedHeight, full.height / 2))
+      if (Math.abs(span({ width, height }, aspect) - h) > EPS) return
+      if (width < full.width - 2 * em || height < full.height - 2 * em) {
+        add({
+          x: clamp(b.x + (b.width - width) / 2, page.width - width),
+          y: clamp(b.y + (b.height - height) / 2, page.height - height),
+          width, height,
+        })
+      }
     }
     padded(box)
     // Keep nearby, already readable labels (e.g. nodes around edge weights)
@@ -129,6 +150,9 @@ function candidates(page: Size, { aspect, target }: PlanOptions, todo: TextRun[]
     if (span(expanded, aspect) <= max) padded(expanded)
   }
   fit(todo)
+  // A caption can be wider than the entire diagram it describes.
+  const labels = todo.filter(isLabel)
+  if (labels.length >= 3 && labels.length < todo.length) fit(labels)
   const sorted = [...todo].sort((a, b) => a.y - b.y || a.x - b.x)
   // Bound search work independently of glyph count on dense pages.
   const samples = Math.min(sorted.length > 1000 ? 36 : 80, sorted.length)
@@ -219,7 +243,8 @@ export function planPage(page: PageInfo, options: PlanOptions): PagePlan {
   const regions = regionsOf(page)
   const frames: Frame[] = []
   let plan = assess(regions, page, options, frames)
-  const minSize = span(page, aspect) * target / MAX_ZOOM
+  const overviewTarget = span(page, aspect) * target
+  const minSize = overviewTarget / MAX_ZOOM
   const margins = marginalRuns(page, regions, plan.small)
   const content = regions.filter(r => !margins.has(r))
   while (frames.length < Math.floor(limit)) {
@@ -232,19 +257,26 @@ export function planPage(page: PageInfo, options: PlanOptions): PagePlan {
     for (const frame of candidates(page, options, todo, content)) {
       const { rect } = frame
       const threshold = span(rect, aspect) * target
-      let gain = 0, cuts = 0, context = 0, tight = 0
+      let gain = 0, cuts = 0, context = 0, tight = 0, labels = 0, neighbors = 0
       for (const r of todo) {
         if (r.size + EPS < threshold || !contains(rect, r)) continue
         gain++
-        if (Math.min(r.x - rect.x, r.y - rect.y, right(rect) - right(r), bottom(rect) - bottom(r)) < .5 * r.size) tight++
+        if (isLabel(r)) labels++
+        if (inset(rect, r) < .5 * r.size) tight++
       }
       if (!gain) continue
       for (const r of regions) {
         if (right(r) <= rect.x || bottom(r) <= rect.y || r.x >= right(rect) || r.y >= bottom(rect)) continue
         if (!contains(rect, r)) cuts += margins.has(r) ? .25 : 1
-        else if (r.size + EPS >= threshold && !margins.has(r)) context++
+        else if (r.size + EPS >= threshold && !margins.has(r)) {
+          context++
+          if (r.size + EPS >= overviewTarget && isLabel(r) && inset(rect, r) >= .75 * r.size) neighbors++
+        }
       }
-      const score = gain + .08 * Math.min(context, gain * 2) - .4 * cuts -
+      // Leave room for the marks around already legible labels, such as the
+      // circles around graph nodes next to a cluster of small edge weights.
+      const padding = gain >= 3 && labels === gain ? Math.min(neighbors, gain) : 0
+      const score = gain + .08 * (Math.min(context, gain * 2) + padding) - .4 * cuts -
         .12 * tight - .7 * gain / frame.zoom
       if (score > bestScore) {
         bestScore = score

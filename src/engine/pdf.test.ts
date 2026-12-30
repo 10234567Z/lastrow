@@ -1,7 +1,9 @@
+import { readFile } from 'node:fs/promises'
 import { createCanvas } from '@napi-rs/canvas'
 import { degrees, PDFDocument, PDFName, PDFNumber, rgb } from 'pdf-lib'
 import { GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { afterEach, beforeAll, expect, it } from 'vitest'
+import { planFor, planOptions } from '../session/model'
 import { openPdf, type SlideDeck } from './pdf'
 
 let file: File
@@ -79,6 +81,31 @@ it('aligns rotated, cropped and scaled page coordinates with actual rendered pix
   expect([...ctx.getImageData(2, 2, 1, 1).data]).toEqual([255, 0, 0, 255])
   expect([...ctx.getImageData(117, 117, 1, 1).data]).toEqual([255, 0, 0, 255])
   expect([...ctx.getImageData(122, 2, 1, 1).data]).toEqual([255, 255, 255, 255])
+})
+
+it('keeps both lesson graphs intact on phones, tablets, projectors and wide screens', async () => {
+  const data = await readFile('docs/shortest-paths.pdf')
+  deck = await openPdf(new File([new Uint8Array(data)], 'lesson.pdf'))
+  for (const n of [1, 2]) {
+    const page = await deck.getPage(n)
+    const labels = page.runs.filter(r => r.y > 150 && /^[A-D\d.]+$/.test(r.text))
+    expect(labels).toHaveLength(8)
+    for (const [width, height, line] of [
+      [390, 844, 4], [720, 1080, 4], [800, 1000, 4], [1024, 768, 5], [1280, 720, 4], [1680, 720, 4],
+    ]) {
+      const options = planOptions({ width, height }, line - 1)
+      const plan = planFor(page, options, new Map())
+      const { rect, zoom } = plan.frames[0]
+      expect(zoom).toBeGreaterThan(2)
+      expect(plan.remaining.some(run => labels.includes(run))).toBe(false)
+      // The node circles extend beyond the text boxes.
+      for (const run of labels) {
+        expect(Math.min(run.x - rect.x, run.y - rect.y,
+          rect.x + rect.width - run.x - run.width, rect.y + rect.height - run.y - run.height)).toBeGreaterThan(14)
+      }
+      if (width === 1280) expect(plan.frames).toHaveLength(1)
+    }
+  }
 })
 
 it('cancels stale work on a reused canvas and closes the deck idempotently', async () => {

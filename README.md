@@ -33,7 +33,7 @@ One decimal point changes the fastest route from A to D. Try it on a projector:
 
 [PDF.js](src/engine/pdf.ts) renders the original page and exposes [positioned text](src/engine/textGeometry.ts). The [planner](src/engine/framing.ts) estimates how large that text will appear on the presentation screen. It groups nearby labels, scores possible crops by how much text reaches the chosen size and penalizes cuts through other lines. It suggests up to three close-ups per page, with up to 6× automatic zoom. The [presenter](src/session/Slide.tsx) renders each region again at display resolution.
 
-On [398 pages from seven public lectures](docs/measurements.md), line 4 at 16:9 produced 382 close-ups. Of 3,663 small text runs, 2,773 reached the target size. This measures PDF geometry; actual readability depends on the room and the reader.
+On [398 pages from seven public lectures](docs/measurements.md), line 4 at 16:9 produced 382 close-ups. Of 3,663 small text runs, 2,776 reached the target size. This measures PDF geometry; actual readability depends on the room and the reader.
 
 **Privacy:** Opening, presenting and [exporting](src/engine/export.ts) happen in your browser. There is no account or PDF upload. The optional [phone controller](src/remote/link.ts) uses PeerJS for signaling. The data channel carries a pairing token, screen modes and button presses. The offline installation caches application files only.
 
