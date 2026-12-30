@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { advance, currentView, first, fit, guideBadges, planFor, planOptions, rows } from './model'
+import { advance, coversText, currentView, first, fit, guideBadges, planFor, planOptions, rows } from './model'
 
 it('uses the on-screen line height to plan for both wide and tall displays', () => {
   for (const screen of [{ width: 1920, height: 1080 }, { width: 375, height: 800 }]) {
@@ -33,10 +33,24 @@ it('keeps numbered targets distinct on nested and overlapping phone guides', () 
     { x: 0, y: 0, width: 606, height: 540 },
     { x: 0, y: 0, width: 606, height: 540 },
   ]
-  const labels = guideBadges(rects, { width: 960, height: 540 }, box, 20)
+  const labels = guideBadges(rects, { width: 960, height: 540 }, box, 20, [])
   expect(labels[0].left).toBeCloseTo(3)
   expect(labels[1].left).toBeGreaterThan(150)
   expect(labels[2].top).toBeGreaterThan(150)
+})
+
+it('avoids placing controls over text in a letterboxed close-up', () => {
+  const label = { x: 620, y: 210, width: 90, height: 12 }
+  const view = { x: 600, y: 200, width: 200, height: 100 }
+  const box = { width: 400, height: 800 }
+  const control = { x: 45, y: 320, width: 100, height: 40 }
+  expect(coversText([label], view, box, control)).toBe(true)
+  expect(coversText([label], view, box, { ...control, x: 290 })).toBe(false)
+  expect(coversText([label], view, box, { ...control, y: 40 })).toBe(false)
+  expect(coversText([{ ...label, y: 72 }], view, box, { ...control, y: 40 })).toBe(false)
+  const badges = guideBadges([{ x: 0, y: 0, width: 400, height: 500 }], box, box, 20,
+    [{ x: 10, y: 8, width: 120, height: 12 }])
+  expect(badges[0].left).toBeGreaterThan(200)
 })
 
 it('visits each overview, reverses across slide boundaries and stops at the end', () => {

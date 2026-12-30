@@ -32,9 +32,24 @@ export function relativeRect(rect: Rect, page: Size) {
   }
 }
 
-// Labels live in screen pixels. Keep the usual upper-left position unless a
-// nearby guide would cover its number, including when two crops are nested.
-export function guideBadges(rects: Rect[], page: Size, box: Size, diameter: number) {
+// Convert a screen-space control back to PDF coordinates, including margins
+// on either side of the fitted view. Leave a small gap around text.
+export function coversText(regions: Rect[], view: Rect, screen: Size, control: Rect) {
+  const scale = Math.min(screen.width / view.width, screen.height / view.height)
+  if (!scale) return false
+  const x = view.x + view.width / 2 + (control.x - screen.width / 2 - 2) / scale
+  const y = view.y + view.height / 2 + (control.y - screen.height / 2 - 2) / scale
+  const right = Math.min(view.x + view.width, x + (control.width + 4) / scale)
+  const bottom = Math.min(view.y + view.height, y + (control.height + 4) / scale)
+  const left = Math.max(view.x, x)
+  const top = Math.max(view.y, y)
+  return right > left && bottom > top &&
+    regions.some(r => r.x < right && r.y < bottom && r.x + r.width > left && r.y + r.height > top)
+}
+
+// Keep the usual upper-left position unless the badge would hide text or
+// another guide's number, including when two crops are nested.
+export function guideBadges(rects: Rect[], page: Size, box: Size, diameter: number, regions: Rect[]) {
   const placed: { x: number; y: number }[] = []
   return rects.map(rect => {
     const left = rect.x / page.width * box.width
@@ -46,8 +61,10 @@ export function guideBadges(rects: Rect[], page: Size, box: Size, diameter: numb
       x: Math.max(0, Math.min(left + x + 5, box.width - diameter)),
       y: Math.max(0, Math.min(top + y + 5, box.height - diameter)),
     }))
-    const chosen = points.find(p => placed.every(q =>
-      Math.abs(p.x - q.x) >= diameter + 3 || Math.abs(p.y - q.y) >= diameter + 3)) ?? points[0]
+    const free = points.filter(p => placed.every(q =>
+      Math.abs(p.x - q.x) >= diameter + 3 || Math.abs(p.y - q.y) >= diameter + 3))
+    const chosen = free.find(p => !coversText(regions, { ...page, x: 0, y: 0 }, box,
+      { ...p, width: diameter, height: diameter })) ?? free[0] ?? points[0]
     placed.push(chosen)
     return { left: chosen.x - left - 2, top: chosen.y - top - 2, width: diameter, height: diameter }
   })

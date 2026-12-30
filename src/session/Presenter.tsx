@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Keyboard, Maximize, Minimize, RotateCcw, Scan, X,
 } from 'lucide-react'
 import type { SlideDeck } from '../engine/pdf'
 import { useFullscreen, useKeypress } from '../ui/Shared'
 import { PhoneButton, type PhoneControl } from '../remote/Phone'
-import { relativeRect } from './model'
+import { coversText, relativeRect } from './model'
 import { Shortcuts } from './Review'
 import type { ActiveSlide } from './Session'
 import { Slide, Thumbnail } from './Slide'
@@ -30,17 +30,35 @@ export function Presenter({ active, deck, number, pending, ended, phone, showPag
   const { fullscreen, toggleFullscreen } = useFullscreen(notify, exit)
   const timer = useRef<number | undefined>(undefined)
   const pointer = useRef<{ x: number; y: number } | null>(null)
+  const controls = useRef<HTMLElement>(null)
+  const [dock, setDock] = useState('center')
   const view = active?.view ?? 0
   const frame = active?.plan.frames[view - 1]
   const last = number === deck.pageCount && view === active?.plan.frames.length
 
-  function reveal() {
+  // Keep controls under the user's pointer while clicking through the deck.
+  // At other times prefer a clear part of the bottom edge for the toolbar.
+  useLayoutEffect(() => {
+    const nav = controls.current
+    if (!nav || !active || nav.matches(':hover, :focus-within')) return
+    const { width, height, y } = nav.getBoundingClientRect()
+    const screen = { width: window.innerWidth, height: window.innerHeight }
+    const view = frame?.rect ?? { x: 0, y: 0, ...active.page }
+    const space = screen.width - width
+    const clear = (x: number) => !coversText(active.plan.regions, view, screen, { x, y, width, height })
+    if (space < 40 || clear(space / 2)) setDock('center')
+    else if (clear(space - 16)) setDock('right')
+    else if (clear(16)) setDock('left')
+    else setDock('center')
+  }, [active?.plan, frame, ended])
+
+  function reveal(duration = 2600) {
     clearTimeout(timer.current)
     setVisible(true)
-    timer.current = window.setTimeout(() => setVisible(false), 2600)
+    timer.current = window.setTimeout(() => setVisible(false), duration)
   }
   useEffect(() => {
-    reveal()
+    reveal(1600)
     return () => clearTimeout(timer.current)
   }, [number, view, ended])
   useKeypress((key, event) => {
@@ -104,7 +122,8 @@ export function Presenter({ active, deck, number, pending, ended, phone, showPag
         <Thumbnail deck={deck} number={number} />
         <span className="locator-border" style={relativeRect(frame.rect, active.page)} />
       </button>}
-      <nav className="presentation-controls presenter-hud" aria-label="Presentation controls" onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={reveal}>
+      <nav className="presentation-controls presenter-hud" ref={controls} data-dock={dock} aria-label="Presentation controls"
+        onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={() => reveal()}>
         <button type="button" className="icon-button" aria-label="Previous view" title="Previous view (←)" onClick={() => move(-1)}
           disabled={number === 1 && view === 0}><ChevronLeft /></button>
         <div className="view-count">

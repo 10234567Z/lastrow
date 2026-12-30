@@ -75,7 +75,7 @@ function sizeMessage(plan: PagePlan) {
 function Guides({ active, focus }: { active: ActiveSlide; focus: (index: number) => void }) {
   const box = useBox()
   const { page, plan } = active
-  const badges = guideBadges(plan.frames.map(frame => frame.rect), page, box, box.width < 540 ? 20 : 24)
+  const badges = guideBadges(plan.frames.map(frame => frame.rect), page, box, box.width < 540 ? 20 : 24, plan.regions)
   return (
     <div className="frame-guides" ref={box.ref}>
       {plan.frames.map((frame, i) => (

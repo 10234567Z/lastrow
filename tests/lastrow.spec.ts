@@ -95,6 +95,12 @@ test('plays the narrated walkthrough, loads captions and opens a real PDF from t
   const guide = button(page, 'Preview close-up 1')
   await expect(guide).toBeVisible()
   const first = (await guide.boundingBox())!
+  await button(page, 'Present').click()
+  const controls = page.getByRole('navigation', { name: 'Presentation controls' })
+  await expect(controls).toBeVisible()
+  // On this slide the question uses the bottom left 52% of the screen.
+  await expect.poll(async () => (await controls.boundingBox())?.x).toBeGreaterThan(page.viewportSize()!.width * .52)
+  await page.keyboard.press('Escape')
   await button(page, 'Next slide').click()
   await expect(page.getByLabel('Slide number')).toHaveValue('2')
   await expect.poll(async () => (await guide.boundingBox())?.x).toBeLessThan(first.x - first.width)
