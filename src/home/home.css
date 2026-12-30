@@ -99,10 +99,43 @@
 }
 .guide-steps p { font-size: 15px; margin-top: 3px; }
 .privacy-copy { display: grid; gap: 15px; }
-.watch-modal { max-width: min(1000px, calc(100vw - 26px), calc((100dvh - 185px) * 1.78 + 56px)); min-width: min(350px, 94vw); }
+.watch-modal { max-width: min(1120px, calc(100vw - 26px), calc((100dvh - 215px) * 1.78 + 56px)); min-width: min(350px, 94vw); }
+.recording { position: relative; }
 .watch-modal video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: #09251e; }
-.watch-modal .modal-actions { justify-content: space-between; }
+.play-cover { display: grid; place-items: center; position: absolute; inset: 0; border-radius: 12px; background: #0a261c12; }
+.play-cover span {
+  display: flex; align-items: center; gap: 10px; padding: 14px 24px;
+  border-radius: 99px; background: var(--forest); color: white; box-shadow: 0 4px 22px #122f2940;
+}
+.play-cover:hover span { background: var(--green); }
+.play-cover:focus-visible { outline: none; }
+.play-cover:focus-visible span { outline: 3px solid #2978c0; outline-offset: 3px; }
+.watch-modal .modal-actions { justify-content: space-between; margin-top: 18px; }
+.watch-modal .modal-actions > :first-child { margin-right: auto; }
 .watch-modal .guide-steps { margin-top: 18px; }
+@media (max-width: 600px), (max-height: 490px) {
+  .watch-modal .modal-inner { padding: 16px; }
+  .watch-modal .modal-heading { margin-bottom: 14px; }
+  .watch-modal .modal-actions { gap: 6px; margin-top: 12px; }
+  .watch-modal .modal-actions .btn { padding-inline: 8px; font-size: 13px; flex-grow: 1; }
+  .play-cover span { padding: 10px 14px; gap: 6px; font-size: 14px; }
+}
+@media (max-width: 465px) {
+  .watch-modal .modal-actions .primary { width: 100%; }
+}
+@media (max-height: 510px) and (min-aspect-ratio: 4/3) and (min-width: 490px) {
+  .watch-modal:has(.recording) {
+    max-width: min(96vw, calc((100dvh - 48px) * 1.77 + 206px)); max-height: calc(100dvh - 16px);
+  }
+  .watch-modal:has(.recording) .modal-inner {
+    display: grid; grid-template-columns: 1fr 170px; gap: 8px 12px; align-items: center; padding: 12px;
+  }
+  .watch-modal .recording { grid-area: 1 / 1 / 3; min-width: 0; }
+  .watch-modal .modal-heading { gap: 9px; margin: 0 8px 0 4px; }
+  .watch-modal .modal-heading h2 { font-size: 16px; }
+  .watch-modal .modal-actions { margin: 0; gap: 5px; }
+  .watch-modal .modal-actions .btn { width: 100%; font-size: 14px; }
+}
 .drop-screen {
   position: fixed; inset: 0; z-index: 40; padding: 24px;
   background: #f6ffeff2; backdrop-filter: blur(8px); pointer-events: none;

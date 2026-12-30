@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FileUp } from 'lucide-react'
 import type { SlideDeck } from './engine/pdf'
 import { Home } from './home/Home'
-import { Modal, Spinner } from './ui/Shared'
+import { dialogFocus, Modal, Spinner } from './ui/Shared'
 
 interface OpenDocument {
   deck: SlideDeck
@@ -119,9 +119,7 @@ export default function App() {
         }}>
           <p className="filename">{opening.file.name}</p>
           <label>Password
-            {/* Set native autofocus before showModal(). React's autoFocus runs while the dialog is hidden. */}
-            <input type="password" autoComplete="off" name="password" required
-              ref={field => { if (field) field.autofocus = true }} />
+            <input type="password" autoComplete="off" name="password" required ref={dialogFocus} />
           </label>
           {opening.incorrect && <p role="alert" className="form-error">That password didn’t work. Try again.</p>}
           <button type="submit" className="btn primary">Open PDF</button>

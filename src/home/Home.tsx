@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowUpRight, BookOpen, Eye, FileText, LockKeyhole, Play, Presentation, Upload,
+  ArrowUpRight, BookOpen, Download, Eye, FileText, LockKeyhole, Play, Presentation, Upload,
 } from 'lucide-react'
-import { Brand, Modal } from '../ui/Shared'
+import { Brand, dialogFocus, Modal } from '../ui/Shared'
 import { Offline } from '../offline/Offline'
 import classroom from '/classroom.svg'
 import './home.css'
@@ -24,29 +24,66 @@ function Guide() {
   )
 }
 
-function Walkthrough() {
+const recordings = {
+  watch: { name: 'walkthrough', title: 'See LastRow in action', label: 'Quick tour', duration: '0:52' },
+  demo: { name: 'demo', title: 'LastRow in the classroom', label: 'Full demo', duration: '2:24' },
+}
+type Recording = keyof typeof recordings
+
+function linkedRecording() {
+  return location.hash === '#demo' ? 'demo' : location.hash === '#watch' ? 'watch' : null
+}
+
+function Walkthrough({ recording, autoPlay }: { recording: Recording; autoPlay: boolean }) {
+  const player = useRef<HTMLVideoElement>(null)
+  const [preview, setPreview] = useState(!autoPlay)
   const [format, setFormat] = useState<'mp4' | 'webm' | null>(() =>
     document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') ? 'mp4' : 'webm',
   )
+  const { name, label, duration } = recordings[recording]
+  const base = import.meta.env.BASE_URL
   if (!format) return <><p role="status">The recording couldn’t load. Here are the steps:</p><Guide /></>
   return (
-    <video
-      aria-label="LastRow walkthrough with on-screen instructions" controls playsInline
-      autoPlay={location.hash !== '#watch'} preload="metadata"
-      onError={() => setFormat(format === 'mp4' ? 'webm' : null)}
-      src={`${import.meta.env.BASE_URL}walkthrough.${format}`}
-    >
-      <track kind="captions" src={`${import.meta.env.BASE_URL}walkthrough.vtt`} srcLang="en" label="English" />
-    </video>
+    <div className="recording">
+      <video
+        aria-label={`LastRow: ${label} with on-screen instructions`} ref={player}
+        controls={!preview} playsInline autoPlay={autoPlay} preload="metadata"
+        poster={preview ? `${base}lesson.webp` : undefined}
+        onError={() => setFormat(format === 'mp4' ? 'webm' : null)}
+        src={`${base}${name}.${format}`}
+      >
+        <track kind="captions" src={`${base}${name}.vtt`} srcLang="en" label="English" />
+      </video>
+      {preview && <button type="button" className="play-cover" ref={dialogFocus} onClick={() => {
+        setPreview(false)
+        const video = player.current!
+        void video.play().then(() => video.focus()).catch(() => { /* Native controls remain available. */ })
+      }}>
+        <span><Play size={18} fill="currentColor" />Play · {duration}</span>
+      </button>}
+    </div>
   )
 }
 
 export function Home({ onOpen }: { onOpen: () => void }) {
-  const [dialog, setDialog] = useState<'guide' | 'watch' | 'privacy' | null>(
-    () => location.hash === '#watch' ? 'watch' : null,
-  )
+  const [dialog, setDialog] = useState<'guide' | 'privacy' | Recording | null>(linkedRecording)
+  const [autoPlay, setAutoPlay] = useState(false)
+  const other = dialog === 'watch' ? 'demo' : 'watch'
+  useEffect(() => {
+    function followLink() {
+      setAutoPlay(false)
+      setDialog(linkedRecording())
+    }
+    window.addEventListener('hashchange', followLink)
+    return () => window.removeEventListener('hashchange', followLink)
+  }, [])
+  function watch(recording: Recording) {
+    history.replaceState(null, '', `#${recording}`)
+    setAutoPlay(true)
+    setDialog(recording)
+  }
   function closeDialog() {
-    if (location.hash === '#watch') history.replaceState(null, '', location.pathname + location.search)
+    if (linkedRecording()) history.replaceState(null, '', location.pathname + location.search)
     setDialog(null)
   }
   return (
@@ -57,7 +94,7 @@ export function Home({ onOpen }: { onOpen: () => void }) {
           <button type="button" className="btn guide-button" onClick={() => setDialog('guide')} aria-label="How it works">
             <BookOpen size={19} /><span>How it works</span>
           </button>
-          <button type="button" className="btn watch-button" onClick={() => setDialog('watch')}>
+          <button type="button" className="btn watch-button" onClick={() => watch('watch')}>
             <span><Play size={12} fill="currentColor" /></span>Watch demo
           </button>
         </nav>
@@ -101,10 +138,14 @@ export function Home({ onOpen }: { onOpen: () => void }) {
         <Guide />
         <div className="modal-actions"><button type="button" className="btn primary" onClick={() => { closeDialog(); onOpen() }}>Open a PDF</button></div>
       </Modal>}
-      {dialog === 'watch' && <Modal title="See LastRow in action" className="watch-modal" onClose={closeDialog}>
-        <Walkthrough />
+      {(dialog === 'watch' || dialog === 'demo') && <Modal title={recordings[dialog].title} className="watch-modal" onClose={closeDialog}>
+        <Walkthrough recording={dialog} autoPlay={autoPlay} key={dialog} />
         <div className="modal-actions">
-          <button type="button" className="btn" onClick={() => setDialog('guide')}>Read the steps</button>
+          <button type="button" className="btn" onClick={() => watch(other)}>
+            <Play size={15} />{recordings[other].label} · {recordings[other].duration}
+          </button>
+          <a className="btn outline" href={`${import.meta.env.BASE_URL}shortest-paths.pdf`} download="shortest-paths.pdf"
+            title="Download the two slides from the video"><Download size={16} />Exercise PDF</a>
           <button type="button" className="btn primary" onClick={() => { closeDialog(); onOpen() }}>Open a PDF</button>
         </div>
       </Modal>}

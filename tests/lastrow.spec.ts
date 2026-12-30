@@ -106,6 +106,35 @@ test('plays the narrated walkthrough, loads captions and opens a real PDF from t
   await expect.poll(async () => (await guide.boundingBox())?.x).toBeLessThan(first.x - first.width)
 })
 
+test('a direct demo link waits for Play, includes captions and downloads the original lesson', async ({ page }) => {
+  await page.goto('./#demo')
+  const dialog = page.getByRole('dialog', { name: 'LastRow in the classroom' })
+  const player = dialog.locator('video')
+  await expect(player).toHaveAttribute('src', /\/demo\.(mp4|webm)$/)
+  expect(await player.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true)
+  await expect(button(page, /Play · 2:24/)).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0)
+  await player.evaluate((video: HTMLVideoElement) => {
+    video.pause()
+    video.textTracks[0].mode = 'showing'
+    video.currentTime = 132
+  })
+  await expect.poll(() => player.evaluate((video: HTMLVideoElement) =>
+    (video.textTracks[0].activeCues?.[0] as VTTCue)?.text)).toContain('fourteen labels')
+  const pending = page.waitForEvent('download')
+  await dialog.getByRole('link', { name: 'Exercise PDF' }).click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('shortest-paths.pdf')
+  expect(await readFile(await file.path())).toEqual(await readFile('docs/shortest-paths.pdf'))
+  await button(page, /Quick tour/).click()
+  await expect(page.locator('video')).toHaveAttribute('src', /\/walkthrough\.(mp4|webm)$/)
+  await expect(page).toHaveURL(/#watch$/)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(new URL(page.url()).hash).toBe('')
+})
+
 test('keeps the instructions available if the walkthrough cannot load', async ({ page }) => {
   await page.route(/\/walkthrough\.(mp4|webm)$/, request => request.abort())
   await button(page, 'Watch demo').click()

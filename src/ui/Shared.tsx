@@ -20,6 +20,12 @@ interface ModalProps {
   className?: string
 }
 
+// React's autoFocus runs while the dialog is hidden. Let showModal() focus
+// the intended control when the dialog actually opens.
+export function dialogFocus(control: HTMLElement | null) {
+  if (control) control.autofocus = true
+}
+
 /** Native modal semantics keep focus, Escape and the backdrop consistent. */
 export function Modal({ title, onClose, children, className = '' }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
