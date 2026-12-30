@@ -83,7 +83,7 @@ export function Offline() {
       <Modal title="Use LastRow offline" onClose={() => setOpen(false)}>
         <div className="privacy-copy">
           <p>Save the app in this browser to open, edit, present and export slides without internet. Your PDFs aren’t stored.</p>
-          <p>Phone pairing and the demo video need a connection.</p>
+          <p>Phone pairing, videos and the example lesson need a connection.</p>
           {status === 'checking' && <Spinner label="Checking offline files…" />}
           {status === 'downloading' && <Spinner label="Downloading app files…" />}
           {status === 'removing' && <Spinner label="Removing app files…" />}

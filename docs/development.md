@@ -51,7 +51,7 @@ LASTROW_E2E_URL=http://127.0.0.1:4173/slides/ LASTROW_E2E_OFFLINE=1 npm run test
 npx playwright show-report
 ```
 
-**Offline:** Use a production build in a secure context (HTTPS or local loopback) with service workers and Cache Storage enabled. While online, choose **Use offline → Download app**. Wait for **Ready offline**, disconnect and reopen the same URL in the same browser. Keep your PDF handy: the download saves the app only. The walkthrough video needs a connection.
+**Offline:** Use a production build in a secure context (HTTPS or local loopback) with service workers and Cache Storage enabled. While online, choose **Use offline → Download app**. Wait for **Ready offline**, disconnect and reopen the same URL in the same browser. Keep your PDF handy: the download saves the app only. Both recordings and the `#lesson` link need a connection. For the exercise offline, open [the PDF](shortest-paths.pdf) from your device.
 
 **Phone pairing:** Open the presenter page at an HTTPS address the phone can reach. The QR code uses the current page address, so a loopback URL points back to the phone. Scan within three minutes and keep the code private. Both devices need internet access for PeerJS signaling; networks that block WebRTC or its relays can prevent pairing.
 

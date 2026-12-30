@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FileUp } from 'lucide-react'
 import type { SlideDeck } from './engine/pdf'
-import { Home } from './home/Home'
+import { Home, lessonUrl } from './home/Home'
 import { dialogFocus, Modal, Spinner } from './ui/Shared'
 
 interface OpenDocument {
@@ -11,7 +11,7 @@ interface OpenDocument {
 }
 
 type Opening =
-  | { type: 'busy'; file: File }
+  | { type: 'busy'; lesson: boolean }
   | { type: 'password'; file: File; incorrect: boolean }
   | { type: 'error'; message: string }
 
@@ -31,17 +31,25 @@ export default function App() {
     setOpening(undefined)
   }
 
-  async function open(file: File, password?: string) {
+  async function open(source: File | 'lesson', password?: string) {
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
     const { signal } = controller
-    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+    let file = source === 'lesson' ? undefined : source
+    if (file && !/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
       setOpening({ type: 'error', message: 'Choose a PDF file. For PowerPoint or Google Slides, save the slides as a PDF first.' })
       return
     }
-    setOpening({ type: 'busy', file })
+    setOpening({ type: 'busy', lesson: !file })
     try {
+      // Only the published exercise can be opened by link. Give it the same
+      // PDF reader, size check and framing path as a locally selected file.
+      if (!file) {
+        const response = await fetch(lessonUrl, { mode: 'same-origin', redirect: 'error', signal })
+        if (!response.ok) throw new Error('Lesson unavailable')
+        file = new File([await response.blob()], 'shortest-paths.pdf', { type: 'application/pdf' })
+      }
       // Resolve both imports before switching screens. Suspending the document
       // owner during mount can run its cleanup while the deck is still in use.
       const [{ openPdf }, { default: Session }] = await Promise.all([import('./engine/pdf'), import('./session/Session')])
@@ -51,6 +59,10 @@ export default function App() {
       setOpened({ deck, name: file.name, Session })
     } catch (error) {
       if (signal.aborted) return
+      if (!file) {
+        setOpening({ type: 'error', message: 'The lesson needs an internet connection. You can still open a PDF from this device.' })
+        return
+      }
       const code = error instanceof Error && 'code' in error ? error.code : undefined
       if (code === 'password' || code === 'incorrect-password') {
         setOpening({ type: 'password', file, incorrect: code === 'incorrect-password' })
@@ -105,10 +117,10 @@ export default function App() {
           if (file) void open(file)
         }}
       />
-      <Home onOpen={() => input.current?.click()} />
+      <Home onOpen={() => input.current?.click()} onLesson={() => { if (!opening) void open('lesson') }} />
       {dragging && <div className="drop-screen"><div><FileUp size={48} />Drop your PDF to open it</div></div>}
       {opening?.type === 'busy' && <Modal title="Opening PDF" onClose={cancel}>
-        <Spinner label="Reading slides on this device…" />
+        <Spinner label={opening.lesson ? 'Opening the shortest paths lesson…' : 'Reading slides on this device…'} />
         <div className="modal-actions"><button type="button" className="btn outline" onClick={cancel}>Cancel</button></div>
       </Modal>}
       {opening?.type === 'password' && <Modal title="This PDF needs a password" onClose={cancel}>

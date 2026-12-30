@@ -2,13 +2,13 @@
 
 **Let the last row decide.** Open a lecture PDF, ask someone at the back what they can read, and present with close-ups of the small print.
 
-[Open LastRow](https://10234567z.github.io/lastrow/) · [Watch the demo (2:24)](https://10234567z.github.io/lastrow/#demo) · [Quick tour (0:52)](https://10234567z.github.io/lastrow/#watch) · [Get the lesson PDF](https://10234567z.github.io/lastrow/shortest-paths.pdf)
+[Open LastRow](https://10234567z.github.io/lastrow/) · [Watch the demo (2:24)](https://10234567z.github.io/lastrow/#demo) · [Quick tour (0:52)](https://10234567z.github.io/lastrow/#watch) · [Try the lesson](https://10234567z.github.io/lastrow/#lesson)
 
 ## Is that 15 or 1.5 minutes?
 
 One decimal point changes the fastest route from A to D. Try it on a projector:
 
-1. **Open a PDF.** Use your own slides or the two-page lesson above.
+1. **Open a PDF.** Use your own slides or [open the two-page lesson in LastRow](https://10234567z.github.io/lastrow/#lesson). You can also [download the PDF](docs/shortest-paths.pdf).
 2. **Choose a line.** Ask someone at the back to read the chart on the shared screen. Pick the smallest comfortable line. The recording uses line 4 on a 16:9 display.
 3. **Present.** Press **→** to move from the whole slide to the graph. On the next slide, the graph moves to the left. The close-up follows it.
 

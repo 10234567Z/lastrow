@@ -112,12 +112,16 @@
 .play-cover:focus-visible span { outline: 3px solid #2978c0; outline-offset: 3px; }
 .watch-modal .modal-actions { justify-content: space-between; margin-top: 18px; }
 .watch-modal .modal-actions > :first-child { margin-right: auto; }
+.lesson-actions { display: flex; }
+.lesson-actions button.btn { border-radius: 11px 0 0 11px; }
+.watch-modal .modal-actions .lesson-actions a { width: 42px; padding: 0; flex-grow: 0; border-left: 0; border-radius: 0 11px 11px 0; }
 .watch-modal .guide-steps { margin-top: 18px; }
 @media (max-width: 600px), (max-height: 490px) {
   .watch-modal .modal-inner { padding: 16px; }
   .watch-modal .modal-heading { margin-bottom: 14px; }
   .watch-modal .modal-actions { gap: 6px; margin-top: 12px; }
   .watch-modal .modal-actions .btn { padding-inline: 8px; font-size: 13px; flex-grow: 1; }
+  .lesson-actions { flex-grow: 1; }
   .play-cover span { padding: 10px 14px; gap: 6px; font-size: 14px; }
 }
 @media (max-width: 465px) {
@@ -134,7 +138,9 @@
   .watch-modal .modal-heading { gap: 9px; margin: 0 8px 0 4px; }
   .watch-modal .modal-heading h2 { font-size: 16px; }
   .watch-modal .modal-actions { margin: 0; gap: 5px; }
-  .watch-modal .modal-actions .btn { width: 100%; font-size: 14px; }
+  .watch-modal .modal-actions > * { width: 100%; }
+  .watch-modal .modal-actions .btn { font-size: 14px; }
+  .watch-modal .lesson-actions button.btn { flex: 1; padding-inline: 6px; }
 }
 .drop-screen {
   position: fixed; inset: 0; z-index: 40; padding: 24px;

@@ -123,7 +123,7 @@ test('a direct demo link waits for Play, includes captions and downloads the ori
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) =>
     (video.textTracks[0].activeCues?.[0] as VTTCue)?.text)).toContain('fourteen labels')
   const pending = page.waitForEvent('download')
-  await dialog.getByRole('link', { name: 'Exercise PDF' }).click()
+  await dialog.getByRole('link', { name: 'Download exercise PDF' }).click()
   const file = await pending
   expect(file.suggestedFilename()).toBe('shortest-paths.pdf')
   expect(await readFile(await file.path())).toEqual(await readFile('docs/shortest-paths.pdf'))
@@ -133,6 +133,47 @@ test('a direct demo link waits for Play, includes captions and downloads the ori
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(new URL(page.url()).hash).toBe('')
+})
+
+test('opens the video lesson as a real PDF and lets the presenter change its views', async ({ page }) => {
+  await page.goto('./#demo')
+  const response = page.waitForResponse(res => res.url().endsWith('/shortest-paths.pdf'))
+  await button(page, 'Try this lesson').click()
+  expect(await (await response).body()).toEqual(await readFile('docs/shortest-paths.pdf'))
+  await button(page, /^Line 4\b/).click()
+  await expect(page.getByText('shortest-paths.pdf')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(new URL(page.url()).hash).toBe('')
+  await button(page, 'Remove close-up 1').click()
+  await expect(button(page, /Preview close-up/)).toHaveCount(0)
+  await button(page, 'Reset slide').click()
+  await expect(button(page, 'Preview close-up 1')).toBeVisible()
+  await button(page, 'Close PDF').click()
+  await expect(button(page, 'Watch demo')).toBeVisible()
+})
+
+test('a fresh lesson link loads the exercise once, and Back returns to the file picker', async ({ page, baseURL }) => {
+  let downloads = 0
+  page.on('request', request => { if (request.url().endsWith('/shortest-paths.pdf')) downloads++ })
+  await page.goto('about:blank')
+  await page.goto(new URL('#lesson', baseURL).href)
+  await expect(button(page, /^Line 4\b/)).toBeVisible()
+  await button(page, 'Back').click()
+  await expect(button(page, 'Open a PDF')).toBeVisible()
+  expect(downloads).toBe(1)
+  expect(new URL(page.url()).hash).toBe('')
+})
+
+test('an unavailable exercise still lets the presenter open a local PDF', async ({ page }) => {
+  await page.route('**/shortest-paths.pdf', request => request.abort())
+  await button(page, 'How it works').click()
+  await button(page, 'Try the lesson').click()
+  await expect(page.getByRole('alert')).toContainText('You can still open a PDF')
+  const picker = page.waitForEvent('filechooser')
+  await button(page, 'Choose another PDF').click()
+  await (await picker).setFiles(await slides())
+  await button(page, /^Line 4\b/).click()
+  await expect(button(page, 'Preview close-up 1')).toBeVisible()
 })
 
 test('keeps the instructions available if the walkthrough cannot load', async ({ page }) => {

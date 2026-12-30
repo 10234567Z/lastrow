@@ -7,6 +7,8 @@ import { Offline } from '../offline/Offline'
 import classroom from '/classroom.svg'
 import './home.css'
 
+export const lessonUrl = `${import.meta.env.BASE_URL}shortest-paths.pdf`
+
 const steps = [
   { icon: FileText, title: 'Open your PDF', text: 'Use slides you already have.' },
   { icon: Eye, title: 'Check the size', text: 'Pick a line the back row can read.' },
@@ -65,7 +67,7 @@ function Walkthrough({ recording, autoPlay }: { recording: Recording; autoPlay: 
   )
 }
 
-export function Home({ onOpen }: { onOpen: () => void }) {
+export function Home({ onOpen, onLesson }: { onOpen: () => void; onLesson: () => void }) {
   const [dialog, setDialog] = useState<'guide' | 'privacy' | Recording | null>(linkedRecording)
   const [autoPlay, setAutoPlay] = useState(false)
   const other = dialog === 'watch' ? 'demo' : 'watch'
@@ -73,10 +75,19 @@ export function Home({ onOpen }: { onOpen: () => void }) {
     function followLink() {
       setAutoPlay(false)
       setDialog(linkedRecording())
+      if (location.hash === '#lesson') {
+        history.replaceState(null, '', location.pathname + location.search)
+        onLesson()
+      }
     }
+    // React checks effects by remounting in development. Start only one fetch.
+    const initial = location.hash === '#lesson' ? window.setTimeout(followLink, 0) : undefined
     window.addEventListener('hashchange', followLink)
-    return () => window.removeEventListener('hashchange', followLink)
-  }, [])
+    return () => {
+      clearTimeout(initial)
+      window.removeEventListener('hashchange', followLink)
+    }
+  }, [onLesson])
   function watch(recording: Recording) {
     history.replaceState(null, '', `#${recording}`)
     setAutoPlay(true)
@@ -85,6 +96,10 @@ export function Home({ onOpen }: { onOpen: () => void }) {
   function closeDialog() {
     if (linkedRecording()) history.replaceState(null, '', location.pathname + location.search)
     setDialog(null)
+  }
+  function tryLesson() {
+    closeDialog()
+    onLesson()
   }
   return (
     <div className="home">
@@ -136,7 +151,10 @@ export function Home({ onOpen }: { onOpen: () => void }) {
       </footer>
       {dialog === 'guide' && <Modal title="How it works" onClose={closeDialog}>
         <Guide />
-        <div className="modal-actions"><button type="button" className="btn primary" onClick={() => { closeDialog(); onOpen() }}>Open a PDF</button></div>
+        <div className="modal-actions">
+          <button type="button" className="btn outline" onClick={tryLesson}>Try the lesson</button>
+          <button type="button" className="btn primary" onClick={() => { closeDialog(); onOpen() }}>Open a PDF</button>
+        </div>
       </Modal>}
       {(dialog === 'watch' || dialog === 'demo') && <Modal title={recordings[dialog].title} className="watch-modal" onClose={closeDialog}>
         <Walkthrough recording={dialog} autoPlay={autoPlay} key={dialog} />
@@ -144,8 +162,11 @@ export function Home({ onOpen }: { onOpen: () => void }) {
           <button type="button" className="btn" onClick={() => watch(other)}>
             <Play size={15} />{recordings[other].label} · {recordings[other].duration}
           </button>
-          <a className="btn outline" href={`${import.meta.env.BASE_URL}shortest-paths.pdf`} download="shortest-paths.pdf"
-            title="Download the two slides from the video"><Download size={16} />Exercise PDF</a>
+          <div className="lesson-actions">
+            <button type="button" className="btn outline" onClick={tryLesson}>Try this lesson</button>
+            <a className="btn outline" href={lessonUrl} download="shortest-paths.pdf" aria-label="Download exercise PDF"
+              title="Download the two slides from the video"><Download size={17} /></a>
+          </div>
           <button type="button" className="btn primary" onClick={() => { closeDialog(); onOpen() }}>Open a PDF</button>
         </div>
       </Modal>}

@@ -4,12 +4,14 @@
 
 ## Try it with a room
 
-Open [LastRow](https://10234567z.github.io/lastrow/) on the screen the class will see. Use the two-page exercise above. For the same views as the recording, use a 16:9 screen and line 4. In a live class, let someone at the back choose.
+[Open the exercise in LastRow](https://10234567z.github.io/lastrow/#lesson) on the screen the class will see. You can also choose **Try this lesson** under either video. LastRow reads the two-page PDF and calculates the views when you pick a line.
 
-1. **Open the PDF.** Ask: “What’s the smallest line you can read comfortably?” Click that line or press its number. To choose from the back, select **Pair phone** and scan the code on the shared screen. Read the letters on the big screen and tap the line number on the phone.
+1. **Choose a reading size.** Ask: “What’s the smallest line you can read comfortably?” Click that line or press its number. To choose from the back, select **Pair phone** and scan the code on the shared screen. Read the letters on the big screen and tap the line number on the phone.
 2. **Press Present.** Ask: “Which route gets us from A to D faster? Is the trip from B to D fifteen minutes or one point five?” Give everyone a moment to decide.
 3. **Press → or tap Next.** The graph fills the screen. “There’s the decimal. Through B it’s 2 + 1.5 = 3.5 minutes. Through C it’s 1 + 3 = 4. B wins.”
 4. **Advance to slide two.** The graph is now on the left. “Does B still win?” Advance once more. “This time B takes 5 minutes, and C takes 3.8. C wins.”
+
+The recording uses line 4 on a 16:9 screen. A narrower screen or a larger reading size may add a stop for the instructions. If the labels already meet the chosen size, the presenter can go straight to the next slide. Use **Draw close-up** if you still want to emphasize the graph.
 
 ## Inside the recording
 
