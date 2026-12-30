@@ -15,7 +15,7 @@ We ran the same text extraction and framing code used in the editor on 398 pages
 
 ## How to interpret the counts
 
-A **run** is a piece of positioned PDF text. It can be a number, word, or line. The extractor merges adjacent fragments when they share a baseline and a similar size. A run counts as **small** when its estimated font size on the fitted slide falls below the chosen line. It **reaches size** when at least one close-up contains the entire run at or above that threshold. The same run counts once even if several views include it.
+A **run** is a piece of positioned PDF text. It can be a number, word, or line. The extractor merges adjacent fragments when they share a baseline and a similar size. The planner filters out duplicates, decorative separators and isolated page numbers before counting. A run counts as **small** when its estimated font size on the fitted slide falls below the chosen line. It **reaches size** when at least one close-up contains the entire run at or above that threshold. The same run counts once even if several views include it.
 
 All 398 pages contained some positioned text. Pictures, text embedded in images, and details drawn as paths are outside these counts. Running titles and footers can count as small even when the planner deliberately avoids giving them a separate stop. Long lines, extremely small labels, and crowded pages can also remain below the chosen size. The editor’s **Show small text** highlights these areas for review.
 
