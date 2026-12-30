@@ -496,6 +496,23 @@ test('can cancel and retry a protected PDF entirely from the keyboard', async ({
 test.describe('narrow phone', () => {
   test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
 
+  test('offers the lesson alongside the file picker without scrolling', async ({ page }) => {
+    const picker = button(page, 'Open a PDF')
+    const lesson = button(page, 'Try a lesson')
+    await page.evaluate(() => document.fonts.ready)
+    for (const [width, height] of [[300, 550], [320, 568], [360, 740], [667, 375], [844, 390]]) {
+      await page.setViewportSize({ width, height })
+      await expect(picker).toBeInViewport({ ratio: 1 })
+      await expect(lesson).toBeInViewport({ ratio: 1 })
+      const box = (await lesson.boundingBox())!
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(box.y).toBeCloseTo((await picker.boundingBox())!.y)
+    }
+    await lesson.tap()
+    await button(page, /^Line 4\b/).tap()
+    await expect(button(page, 'Preview close-up 1')).toBeVisible()
+  })
+
   test('Space advances after tapping Previous view', async ({ page }) => {
     await open(page)
     await button(page, 'Present').tap()

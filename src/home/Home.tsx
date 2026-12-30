@@ -96,7 +96,10 @@ export function Home({ onOpen, onLesson }: { onOpen: () => void; onLesson: () =>
     onLesson()
   }
   const steps = [
-    { icon: FileText, title: 'Open your PDF', text: <>No slides handy? <button type="button" onClick={onLesson}>Try a lesson</button></> },
+    { icon: FileText, title: 'Open your PDF', text: <>
+      <span className="lesson-prompt">No slides handy? <button type="button" onClick={onLesson}>Try a lesson</button></span>
+      <span className="pdf-tip">Save your slides as a PDF first.</span>
+    </> },
     { icon: Eye, title: 'Check the size', text: 'Pick a line the back row can read.' },
     { icon: Presentation, title: 'Start presenting', text: 'Step through automatic close-ups.' },
   ]
@@ -122,6 +125,7 @@ export function Home({ onOpen, onLesson }: { onOpen: () => void; onLesson: () =>
             <p>LastRow finds the small print in your PDF and turns it into close-ups the back row can follow.</p>
             <div className="home-open">
               <button type="button" className="btn primary" onClick={onOpen}><Upload size={22} />Open a PDF</button>
+              <button type="button" className="btn outline try-lesson" onClick={onLesson}>Try a lesson</button>
               <span className="drop-hint">or drop it here
                 <svg aria-hidden="true" viewBox="0 0 69 24" fill="none">
                   <path d="M66 3C52 23 17 22 3 8m2 9L2 7l11 1" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" />

@@ -45,10 +45,11 @@
   letter-spacing: -.014em;
 }
 .home-open { display: flex; align-items: center; gap: 26px; margin-top: clamp(28px, 2.9vw, 40px); }
+.home-open .try-lesson, .steps .pdf-tip { display: none; }
 .home-open .btn {
   gap: 12px; min-height: 63px; padding: 0 30px; border-radius: 15px; font-size: 19px;
-  box-shadow: 0 3px 0 #082b21, 0 5px 10px #123b2e10;
 }
+.home-open .primary { box-shadow: 0 3px 0 #082b21, 0 5px 10px #123b2e10; }
 .home-open .btn:hover { transform: translateY(-2px); }
 .home-open .btn:active:enabled { transform: translateY(2px); box-shadow: 0 1px 0 #082b21; }
 .drop-hint {
@@ -165,8 +166,6 @@
   .hero-copy > p { margin: 27px auto 0; max-width: min(425px, 88vw); font-size: 18px; }
   .hero h1 { font-size: clamp(36px, 10.6vw, 63px); }
   .home-open { justify-content: center; }
-  .drop-hint { display: none; }
-  .home-open .btn { min-height: 58px; padding: 0 35px; font-size: 18px; }
   .privacy { margin-top: 17px; font-size: 13px; }
   .classroom { width: min(90vw, 425px); }
   .steps { grid-template-columns: 1fr; max-width: 450px; width: 100%; margin: 0 auto; gap: 22px; padding: 26px 12px; }
@@ -202,4 +201,25 @@
   .home-open { margin-top: 27px; }
   .steps { padding: 22px 0; }
   .home-footer { padding: 16px 3px; }
+}
+/* When the steps fall below the illustration, keep the lesson within reach. */
+@media (max-width: 820px), (max-height: 560px) {
+  .drop-hint, .steps .lesson-prompt { display: none; }
+  .steps .pdf-tip { display: inline; }
+  .home-open { gap: 12px; flex-wrap: wrap; }
+  .home-open .btn {
+    gap: 8px; min-height: 54px; padding-inline: clamp(12px, 4.5vw, 26px);
+    font-size: clamp(15px, 4.25vw, 17px); border-radius: 14px;
+  }
+  .home-open .btn svg { width: 19px; height: 19px; }
+  .home-open .try-lesson { display: inline-flex; border-color: #a0b7aa; color: var(--forest); }
+}
+@media (max-height: 515px) and (orientation: landscape) {
+  .home-header { padding: 10px 0 5px; }
+  .hero { padding-block: 12px 22px; }
+  .hero h1 { font-size: clamp(32px, 11vh, 48px); }
+  .hero-copy > p { margin-top: 17px; font-size: 16px; }
+  .home-open { margin-top: 17px; }
+  .home-open .btn { min-height: 46px; padding-inline: 18px; font-size: 16px; }
+  .privacy { margin-top: 13px; }
 }
