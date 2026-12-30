@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { createCanvas } from '@napi-rs/canvas'
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, test as base, type Locator, type Page } from '@playwright/test'
 import { PDFDocument, rgb } from 'pdf-lib'
 
 async function slides() {
@@ -72,10 +72,7 @@ const test = base.extend({
   },
 })
 
-test('plays the narrated walkthrough, loads captions and opens a real PDF from the dialog', async ({ page }) => {
-  await button(page, 'Watch demo').click()
-  const dialog = page.getByRole('dialog', { name: 'See LastRow in action' })
-  const video = dialog.locator('video')
+async function checkRecording(video: Locator, duration: number, captions: [number, string][]) {
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0)
   const media = await video.evaluate((v: HTMLVideoElement) => {
     v.pause()
@@ -83,10 +80,19 @@ test('plays the narrated walkthrough, loads captions and opens a real PDF from t
     return [v.videoWidth, v.videoHeight, v.muted, v.textTracks[0].kind]
   })
   expect(media).toEqual([1920, 1080, false, 'captions'])
+  expect(await video.evaluate((v: HTMLVideoElement) => v.duration)).toBeCloseTo(duration, 1)
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].cues?.length)).toBeGreaterThan(10)
-  await video.evaluate((v: HTMLVideoElement) => { v.currentTime = 35 })
-  await expect.poll(() => video.evaluate((v: HTMLVideoElement) =>
-    (v.textTracks[0].activeCues?.[0] as VTTCue)?.text)).toContain('decimal')
+  for (const [time, text] of captions) {
+    await video.evaluate((v: HTMLVideoElement, seconds) => { v.currentTime = seconds }, time)
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) =>
+      (v.textTracks[0].activeCues?.[0] as VTTCue)?.text)).toContain(text)
+  }
+}
+
+test('plays the narrated walkthrough, loads captions and opens a real PDF from the dialog', async ({ page }) => {
+  await button(page, 'Watch demo').click()
+  const dialog = page.getByRole('dialog', { name: 'See LastRow in action' })
+  await checkRecording(dialog.locator('video'), 58, [[14, 'Pair phone'], [36, 'decimal']])
   const picker = page.waitForEvent('filechooser')
   await dialog.getByRole('button', { name: 'Open a PDF' }).click()
   await (await picker).setFiles('docs/shortest-paths.pdf')
@@ -110,25 +116,21 @@ test('a direct demo link waits for Play, includes captions and downloads the ori
   await page.goto('./#demo')
   const dialog = page.getByRole('dialog', { name: 'LastRow in the classroom' })
   const player = dialog.locator('video')
-  await expect(player).toHaveAttribute('src', /\/demo\.(mp4|webm)$/)
+  await expect(player).toHaveAttribute('src', /\/demo\.(mp4|webm)\?v=\d+$/)
+  const source = new URL(await player.evaluate((v: HTMLVideoElement) => v.src))
+  await expect(player).toHaveJSProperty('poster', new URL(`lesson.webp${source.search}`, source).href)
+  await expect(player.locator('track')).toHaveJSProperty('src', new URL(`demo.vtt${source.search}`, source).href)
   expect(await player.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true)
-  await expect(button(page, /Play · 2:24/)).toBeFocused()
+  await expect(button(page, 'Play · 2:53')).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0)
-  await player.evaluate((video: HTMLVideoElement) => {
-    video.pause()
-    video.textTracks[0].mode = 'showing'
-    video.currentTime = 132
-  })
-  await expect.poll(() => player.evaluate((video: HTMLVideoElement) =>
-    (video.textTracks[0].activeCues?.[0] as VTTCue)?.text)).toContain('fourteen labels')
+  await checkRecording(player, 173, [[20.5, 'Pair phone'], [163, 'fourteen labels']])
   const pending = page.waitForEvent('download')
   await dialog.getByRole('link', { name: 'Download exercise PDF' }).click()
   const file = await pending
   expect(file.suggestedFilename()).toBe('shortest-paths.pdf')
   expect(await readFile(await file.path())).toEqual(await readFile('docs/shortest-paths.pdf'))
-  await button(page, /Quick tour/).click()
-  await expect(page.locator('video')).toHaveAttribute('src', /\/walkthrough\.(mp4|webm)$/)
+  await button(page, 'Quick tour · 0:58').click()
+  await expect(page.locator('video')).toHaveAttribute('src', /\/walkthrough\.(mp4|webm)\?v=\d+$/)
   await expect(page).toHaveURL(/#watch$/)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -221,7 +223,7 @@ test('an unavailable exercise still lets the presenter open a local PDF', async 
 })
 
 test('keeps the instructions available if the walkthrough cannot load', async ({ page }) => {
-  await page.route(/\/walkthrough\.(mp4|webm)$/, request => request.abort())
+  await page.route(url => /\/walkthrough\.(mp4|webm)$/.test(url.pathname), route => route.abort())
   await button(page, 'Watch demo').click()
   await expect(page.getByRole('dialog')).toContainText('The recording couldn’t load')
   await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(4)

@@ -21,10 +21,14 @@ function Guide() {
 }
 
 const recordings = {
-  watch: { name: 'walkthrough', title: 'See LastRow in action', label: 'Quick tour', duration: '0:52' },
-  demo: { name: 'demo', title: 'LastRow in the classroom', label: 'Full demo', duration: '2:24' },
+  watch: { name: 'walkthrough', title: 'See LastRow in action', label: 'Quick tour', duration: '0:58' },
+  demo: { name: 'demo', title: 'LastRow in the classroom', label: 'Full demo', duration: '2:53' },
 }
 type Recording = keyof typeof recordings
+
+function recordingUrl(file: string) {
+  return `${import.meta.env.BASE_URL}${file}?v=2`
+}
 
 function linkedRecording() {
   return location.hash === '#demo' ? 'demo' : location.hash === '#watch' ? 'watch' : null
@@ -37,18 +41,17 @@ function Walkthrough({ recording, autoPlay }: { recording: Recording; autoPlay: 
     document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') ? 'mp4' : 'webm',
   )
   const { name, label, duration } = recordings[recording]
-  const base = import.meta.env.BASE_URL
   if (!format) return <><p role="status">The recording couldn’t load. Here are the steps:</p><Guide /></>
   return (
     <div className="recording">
       <video
         aria-label={`LastRow: ${label} with on-screen instructions`} ref={player}
         controls={!preview} playsInline autoPlay={autoPlay} preload="metadata"
-        poster={preview ? `${base}lesson.webp` : undefined}
+        poster={preview ? recordingUrl('lesson.webp') : undefined}
         onError={() => setFormat(format === 'mp4' ? 'webm' : null)}
-        src={`${base}${name}.${format}`}
+        src={recordingUrl(`${name}.${format}`)}
       >
-        <track kind="captions" src={`${base}${name}.vtt`} srcLang="en" label="English" />
+        <track kind="captions" src={recordingUrl(`${name}.vtt`)} srcLang="en" label="English" />
       </video>
       {preview && <button type="button" className="play-cover" ref={dialogFocus} onClick={() => {
         setPreview(false)
