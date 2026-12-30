@@ -32,6 +32,7 @@ export function Presenter({ active, size, deck, number, pending, ended, phone, s
   const { fullscreen, toggleFullscreen } = useFullscreen(notify, exit)
   const timer = useRef<number | undefined>(undefined)
   const pointer = useRef<{ x: number; y: number } | null>(null)
+  const stage = useRef<HTMLElement>(null)
   const controls = useRef<HTMLElement>(null)
   const [dock, setDock] = useState('center')
   const view = active?.view ?? 0
@@ -78,7 +79,9 @@ export function Presenter({ active, size, deck, number, pending, ended, phone, s
       case 'Home': showPage(1); break
       case 'End': showPage(deck.pageCount, -1); break
       case 'o': case 'O': showPage(number); break
+      default: return
     }
+    if (event.target instanceof HTMLButtonElement) stage.current?.focus({ preventScroll: true })
   })
   if (ended) return (
     <main className="presenter presentation-end">
@@ -93,7 +96,7 @@ export function Presenter({ active, size, deck, number, pending, ended, phone, s
   const description = `Slide ${number} of ${deck.pageCount}` +
     (frame ? `, close-up ${view} of ${active?.plan.frames.length}` : ', full slide')
   return (
-    <main className={`presenter${visible ? '' : ' quiet'}`} aria-label="Presentation"
+    <main className={`presenter${visible ? '' : ' quiet'}`} aria-label="Presentation" ref={stage} tabIndex={-1}
       onPointerMove={e => { if (e.pointerType !== 'touch') reveal() }}>
       <div className="presentation-area"
         onPointerDown={event => {
@@ -124,6 +127,11 @@ export function Presenter({ active, size, deck, number, pending, ended, phone, s
         <span className="locator-border" style={relativeRect(frame.rect, active.page)} />
       </button>}
       <nav className="presentation-controls presenter-hud" ref={controls} data-dock={dock} aria-label="Presentation controls"
+        onClickCapture={event => {
+          // Return pointer users to the slide before a dialog remembers focus.
+          // Keyboard activation (detail 0) keeps native button behavior.
+          if (event.detail > 0) stage.current?.focus({ preventScroll: true })
+        }}
         onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={() => reveal()}>
         <button type="button" className="icon-button" aria-label="Previous view" title="Previous view (←)" onClick={() => move(-1)}
           disabled={number === 1 && view === 0}><ChevronLeft /></button>

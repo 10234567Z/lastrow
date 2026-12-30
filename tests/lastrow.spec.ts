@@ -372,6 +372,37 @@ test('keyboard presentation traverses views and slides, finishes, restarts and e
   await expect(page.getByLabel('Slide number')).toHaveValue('1')
 })
 
+test('Space advances after clicking presenter controls but activates a keyboard-focused button', async ({ page }) => {
+  await page.getByLabel('Choose PDF file').setInputFiles('docs/shortest-paths.pdf')
+  await button(page, /^Line 4\b/).click()
+  await button(page, 'Present').click()
+  const presenter = page.getByRole('main', { name: 'Presentation' })
+  const previous = button(page, 'Previous view')
+  const firstDetail = 'Slide 1 of 2, close-up 1 of 1'
+  const second = 'Slide 2 of 2, full slide'
+  await button(page, 'Keyboard shortcuts').click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.keyboard.press('Space')
+  await expect(presenter).toContainText(firstDetail)
+
+  await page.keyboard.press('ArrowRight')
+  await expect(presenter.locator('[data-page="2"] canvas').first()).toBeVisible()
+  await previous.click()
+  await expect(presenter).toContainText(firstDetail)
+  await page.keyboard.press('Space')
+  await expect(presenter).toContainText(second)
+  await expect(presenter.locator('[data-page="2"] canvas').first()).toBeVisible()
+
+  await previous.focus()
+  await page.keyboard.press('Space')
+  await expect(presenter).toContainText(firstDetail)
+  await page.keyboard.press('ArrowRight')
+  await expect(presenter.locator('[data-page="2"] canvas').first()).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(presenter).toContainText('Slide 2 of 2, close-up 1 of 1')
+})
+
 test('downloaded PDF renders both originals followed by their respective crops', async ({ page }) => {
   await open(page)
   await drawOnImage(page)
@@ -443,6 +474,18 @@ test('can cancel and retry a protected PDF entirely from the keyboard', async ({
 
 test.describe('narrow phone', () => {
   test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
+
+  test('Space advances after tapping Previous view', async ({ page }) => {
+    await open(page)
+    await button(page, 'Present').tap()
+    await page.keyboard.press('ArrowDown')
+    const presenter = page.getByRole('main', { name: 'Presentation' })
+    await expect(presenter.locator('[data-page="2"] canvas').first()).toBeVisible()
+    await button(page, 'Previous view').tap()
+    await expect(presenter).toContainText('Slide 1 of 2, close-up')
+    await page.keyboard.press('Space')
+    await expect(presenter).toContainText('Slide 2 of 2, full slide')
+  })
 
   test('each numbered box stays tappable when two close-ups overlap', async ({ page }) => {
     await open(page)
