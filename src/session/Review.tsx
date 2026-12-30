@@ -3,13 +3,13 @@ import {
   ALargeSmall, ChevronLeft, ChevronRight, Download, Eye, EyeOff, GalleryVerticalEnd,
   Keyboard, PanelLeft, Play, Plus, RotateCcw, Scan, Trash2, X,
 } from 'lucide-react'
-import { Brand, Modal, useKeypress } from '../ui/Shared'
+import { Brand, Modal, useBox, useKeypress } from '../ui/Shared'
 import type { SlideDeck } from '../engine/pdf'
 import type { PagePlan, Rect } from '../engine/types'
 import { frameFromRect } from '../engine/framing'
 import { type PhoneControl, PhoneButton } from '../remote/Phone'
 import { Draw } from './Draw'
-import { relativeRect } from './model'
+import { guideBadges, relativeRect } from './model'
 import { Slide, Thumbnail } from './Slide'
 import type { ActiveSlide } from './Session'
 import './review.css'
@@ -70,6 +70,22 @@ function sizeMessage(plan: PagePlan) {
   if (!plan.remaining.length) return `All ${n === 1 ? 'small text' : `${n} small text areas`} enlarged to the chosen size.`
   if (!plan.covered.length) return `${n === 1 ? 'One text area is' : `${n} text areas are`} below the chosen size.`
   return `${plan.covered.length} of ${n} small text areas reach the chosen size.`
+}
+
+function Guides({ active, focus }: { active: ActiveSlide; focus: (index: number) => void }) {
+  const box = useBox()
+  const { page, plan } = active
+  const badges = guideBadges(plan.frames.map(frame => frame.rect), page, box, box.width < 540 ? 20 : 24)
+  return (
+    <div className="frame-guides" ref={box.ref}>
+      {plan.frames.map((frame, i) => (
+        <button type="button" className="frame-guide" key={i} aria-label={`Preview close-up ${i + 1}`}
+          style={relativeRect(frame.rect, page)} onClick={() => focus(i + 1)}>
+          <span style={badges[i]}>{i + 1}</span>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export function Shortcuts({ close }: { close: () => void }) {
@@ -223,12 +239,7 @@ export function Review(props: ReviewProps) {
                       {plan.covered.map((run, i) => <i key={`c${i}`} style={relativeRect(run, active.page)} />)}
                       {plan.remaining.map((run, i) => <i key={`r${i}`} className="below" style={relativeRect(run, active.page)} />)}
                     </div>}
-                    {guides && !showText && plan.frames.map((frame, i) => (
-                      <button type="button" className="frame-guide" key={i} aria-label={`Preview close-up ${i + 1}`}
-                        style={relativeRect(frame.rect, active.page)} onClick={() => focus(i + 1)}>
-                        <span>{i + 1}</span>
-                      </button>
-                    ))}
+                    {guides && !showText && plan.frames.length > 0 && <Guides active={active} focus={focus} />}
                   </>}
               </Slide>
             ) : pending}

@@ -32,6 +32,27 @@ export function relativeRect(rect: Rect, page: Size) {
   }
 }
 
+// Labels live in screen pixels. Keep the usual upper-left position unless a
+// nearby guide would cover its number, including when two crops are nested.
+export function guideBadges(rects: Rect[], page: Size, box: Size, diameter: number) {
+  const placed: { x: number; y: number }[] = []
+  return rects.map(rect => {
+    const left = rect.x / page.width * box.width
+    const top = rect.y / page.height * box.height
+    const dx = Math.max(0, rect.width / page.width * box.width - diameter - 10)
+    const dy = Math.max(0, rect.height / page.height * box.height - diameter - 10)
+    const corners = [[0, 0], [dx, 0], [0, dy], [dx, dy], [dx / 2, 0], [dx / 2, dy], [0, dy / 2], [dx, dy / 2]]
+    const points = corners.map(([x, y]) => ({
+      x: Math.max(0, Math.min(left + x + 5, box.width - diameter)),
+      y: Math.max(0, Math.min(top + y + 5, box.height - diameter)),
+    }))
+    const chosen = points.find(p => placed.every(q =>
+      Math.abs(p.x - q.x) >= diameter + 3 || Math.abs(p.y - q.y) >= diameter + 3)) ?? points[0]
+    placed.push(chosen)
+    return { left: chosen.x - left - 2, top: chosen.y - top - 2, width: diameter, height: diameter }
+  })
+}
+
 export type Cursor = { page: number; view: number }
 export const first: Cursor = { page: 1, view: 0 }
 

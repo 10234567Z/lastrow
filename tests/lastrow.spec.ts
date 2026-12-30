@@ -216,6 +216,20 @@ test('recovers from a corrupt PDF and accepts a dropped file', async ({ page }) 
 test.describe('narrow phone', () => {
   test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
 
+  test('each numbered box stays tappable when two close-ups overlap', async ({ page }) => {
+    await open(page)
+    await button(page, 'Next slide').tap()
+    for (let i = 0; i < 2; i++) {
+      await button(page, 'Draw close-up').tap()
+      await page.getByRole('group', { name: 'Draw a close-up' }).tap()
+    }
+    for (const number of [1, 2]) {
+      await button(page, `Preview close-up ${number}`).getByText(String(number)).tap()
+      await expect(page.getByText(`Close-up ${number} of 2`, { exact: false })).toBeVisible()
+      await button(page, 'Back to full slide').tap()
+    }
+  })
+
   test('displays a usable slide and supports touch navigation and drawing', async ({ page }) => {
     await open(page)
     await expect(slide(page)).toBeInViewport({ ratio: .95 })

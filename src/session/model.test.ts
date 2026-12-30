@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { advance, currentView, first, fit, planFor, planOptions, rows } from './model'
+import { advance, currentView, first, fit, guideBadges, planFor, planOptions, rows } from './model'
 
 it('uses the on-screen line height to plan for both wide and tall displays', () => {
   for (const screen of [{ width: 1920, height: 1080 }, { width: 375, height: 800 }]) {
@@ -21,6 +21,19 @@ it('keeps manual choices when recalibrating and restores automatic framing on re
   expect(planFor(page, options, edits).covered).toHaveLength(1)
   expect(planFor(page, { ...options, target: .08 }, edits).remaining).toHaveLength(1)
   expect(planFor(page, options, new Map()).frames).toHaveLength(1)
+})
+
+it('keeps numbered targets distinct on nested and overlapping phone guides', () => {
+  const box = { width: 366, height: 206 }
+  const rects = [
+    { x: 8, y: 0, width: 447, height: 540 },
+    { x: 0, y: 0, width: 606, height: 540 },
+    { x: 0, y: 0, width: 606, height: 540 },
+  ]
+  const labels = guideBadges(rects, { width: 960, height: 540 }, box, 20)
+  expect(labels[0].left).toBeCloseTo(3)
+  expect(labels[1].left).toBeGreaterThan(150)
+  expect(labels[2].top).toBeGreaterThan(150)
 })
 
 it('visits each overview, reverses across slide boundaries and stops at the end', () => {
